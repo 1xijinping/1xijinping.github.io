@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f6f9">
+<title>12/15 ~ 12/22 등원·도시락</title>
+<style>
+  :root{
+    --bg:#f4f6f9;
+    --card:#ffffff;
+    --ink:#111418;
+    --ink-2:#5b6472;
+    --ink-3:#98a2b3;
+    --line:#e4e9f0;
+    --gold:#c98a00;
+    --gold-bg:#fff7e0;
+    --dia:#1f6fe0;
+    --dia-bg:#eaf2ff;
+    --warm-bg:#fff0e6;
+    --warm-line:#ffcbae;
+    --warm-ink:#b2430f;
+    --today:#2f6bff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, "Pretendard", "Pretendard Variable",
+      "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR",
+      "Helvetica Neue", Arial, system-ui, sans-serif;
+    font-size:16px;
+    line-height:1.4;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .wrap{
+    max-width:430px;
+    margin:0 auto;
+    padding:22px 16px 34px;
+    padding-top:calc(22px + env(safe-area-inset-top));
+    padding-bottom:calc(34px + env(safe-area-inset-bottom));
+  }
+
+  /* ── header ── */
+  header{padding:6px 4px 16px}
+  h1{
+    margin:0;
+    font-size:27px;
+    font-weight:800;
+    letter-spacing:-.02em;
+    line-height:1.22;
+  }
+  h1 .sub{
+    display:block;
+    margin-top:2px;
+    font-size:22px;
+    color:var(--ink-2);
+    letter-spacing:-.01em;
+  }
+
+  /* ── daily bag ── */
+  .bag{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:13px 15px 12px;
+    margin-bottom:18px;
+  }
+  .bag h2{
+    margin:0 0 9px;
+    font-size:12.5px;
+    font-weight:800;
+    letter-spacing:.1em;
+    color:var(--ink-3);
+  }
+  .bagrow{
+    display:flex;
+    align-items:flex-start;
+    gap:9px;
+    padding:5px 0;
+  }
+  .bagrow + .bagrow{border-top:1px dashed #edf1f6}
+  .who{
+    flex:none;
+    font-size:13.5px;
+    font-weight:800;
+    padding:2px 8px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+  .who.gold{color:var(--gold); background:var(--gold-bg)}
+  .who.dia{color:var(--dia); background:var(--dia-bg)}
+  .bagitems{
+    font-size:14px;
+    font-weight:600;
+    color:#2b323c;
+    padding-top:1px;
+  }
+  .bagitems b{color:#b2430f; font-weight:800}
+
+  /* ── day cards ── */
+  .day{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:14px 15px 13px;
+    margin-bottom:11px;
+    transition:box-shadow .18s ease, border-color .18s ease;
+  }
+  .day.today{
+    border-color:var(--today);
+    box-shadow:0 0 0 2px rgba(47,107,255,.16), 0 8px 20px rgba(47,107,255,.13);
+  }
+  .dayhead{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    margin-bottom:10px;
+  }
+  .date{
+    font-size:21px;
+    font-weight:800;
+    letter-spacing:-.02em;
+  }
+  .dow{
+    font-size:15px;
+    font-weight:700;
+    color:var(--ink-2);
+  }
+  .badge-today{
+    display:none;
+    margin-left:auto;
+    font-size:12px;
+    font-weight:800;
+    color:#fff;
+    background:var(--today);
+    padding:3px 10px;
+    border-radius:999px;
+  }
+  .day.today .badge-today{display:inline-block}
+
+  .kid{
+    padding:8px 0 9px;
+  }
+  .kid + .kid{border-top:1px solid #f0f3f7}
+  .kidhead{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    margin-bottom:6px;
+  }
+  .fit{
+    font-size:12.5px;
+    font-weight:700;
+    color:#3c4553;
+    background:#f1f4f8;
+    border:1px solid #e6ebf2;
+    padding:2px 9px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+  .lunch{
+    margin:0;
+    font-size:15px;
+    font-weight:600;
+    letter-spacing:-.01em;
+    color:var(--ink-2);
+  }
+  .lunch.has{
+    background:var(--warm-bg);
+    border:1px solid var(--warm-line);
+    color:var(--warm-ink);
+    border-radius:12px;
+    padding:9px 11px;
+    font-weight:700;
+  }
+  .lunch.has b{
+    font-weight:800;
+    color:#8f3000;
+  }
+  .lunch.has .sub{
+    display:inline-block;
+    margin-left:6px;
+    font-size:13px;
+    font-weight:700;
+    color:#b2430f;
+    opacity:.9;
+  }
+  .lunch.none{
+    color:var(--ink-3);
+    font-weight:600;
+  }
+  .lunch.check{
+    background:#fff;
+    border:1px dashed #d7b26a;
+    color:#8a5a00;
+    border-radius:12px;
+    padding:9px 11px;
+    font-weight:700;
+  }
+  .lunch.check .sub{
+    margin-left:6px;
+    font-size:13px;
+    font-weight:700;
+    color:#a1741f;
+  }
+  .hint{
+    margin:5px 0 0;
+    font-size:13px;
+    font-weight:600;
+    color:#8d97a6;
+  }
+
+  .todo{
+    margin-top:9px;
+    border-top:1px dashed #edf1f6;
+    padding-top:9px;
+    font-size:14px;
+    font-weight:700;
+    color:#2b323c;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:baseline;
+    gap:6px;
+  }
+  .todo .lbl{
+    flex:none;
+    font-size:11.5px;
+    font-weight:800;
+    letter-spacing:.04em;
+    color:#fff;
+    background:#39424f;
+    padding:2px 8px;
+    border-radius:6px;
+  }
+  .todo .k{font-weight:800}
+  .todo .k.gold{color:var(--gold)}
+  .todo .k.dia{color:var(--dia)}
+  .todo .sep{color:#c3cbd6; font-weight:600}
+  .todo.col{align-items:flex-start; row-gap:4px}
+  .todo.col .lbl{margin-top:1px}
+  .todo .stack{display:flex; flex-direction:column; gap:4px; flex:1 1 100%}
+
+  /* ── weekend divider ── */
+  .weekend{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:3px 0 11px;
+    padding:9px 14px;
+    background:#eceff4;
+    border-radius:12px;
+    color:#7b8493;
+    font-size:13.5px;
+    font-weight:700;
+  }
+  .weekend .wk{
+    margin-left:auto;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.06em;
+    color:#9aa3b1;
+  }
+
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>12/15 ~ 12/22<span class="sub">등원·도시락</span></h1>
+  </header>
+
+  <section class="bag" aria-label="매일 가방">
+    <h2>매일 가방</h2>
+    <div class="bagrow">
+      <span class="who gold">🟡 골드</span>
+      <span class="bagitems">물병 · 양치컵 · 수저통 · 손수건</span>
+    </div>
+    <div class="bagrow">
+      <span class="who dia">🔵 다이아</span>
+      <span class="bagitems">물병 · 손수건 <b>+ 여벌바지 · 팬티</b></span>
+    </div>
+  </section>
+
+  <main>
+
+    <article class="day" data-date="2026-12-15">
+      <div class="dayhead">
+        <span class="date">12/15</span><span class="dow">(화)</span>
+        <span class="badge-today">오늘</span>
+      </div>
+      <div class="kid">
+        <div class="kidhead"><span class="who gold">🟡 골드</span><span class="fit">체육복</span></div>
+        <p class="lunch has">도시락 · <b>생선까스</b><span class="sub">국물 ❌</span></p>
+      </div>
+      <div class="kid">
+        <div class="kidhead"><span class="who dia">🔵 다이아</span><span class="fit">자유복</span></div>
+        <p class="lunch none">도시락 없음</p>
+      </div>
+    </article>
+
+    <article class="day" data-date="2026-12-16">
+      <div class="dayhead">
+        <span class="date">12/16</span><span class="dow">(수)</span>
+        <span class="badge-today">오늘</span>
+      </div>
+      <div class="kid">
+        <div class="kidhead"><span class="who gold">🟡 골드</span><span class="fit">자유복</span></div>
+        <p class="lunch has">도시락 · <b>동그랑땡 대체</b><span class="sub">돈까스 / 미트볼</span></p>
+      </div>
+      <div class="kid">
+        <div class="kidhead"><span class="who dia">🔵 다이아</span><span class="fit">체육복</span></div>
+        <p class="lunch none">도시락 없음</p>
+        <p class="hint">물만두국 → 국물만</p>
+      </div>
+    </article>
+
+    <article class="day" data-date="2026-12-17">
+      <div class="dayhead">
+        <span class="date">12/17</span><span class="dow">(목)</span>
+        <span class="badge-today">오늘</span>
+      </div>
+      <div class="kid">
+        <div class="kidhead"><span class="who gold">🟡 골드</span><span class="fit">원복</span></div>
+        <p class="lunch none">도시락 없음</p>
+      </div>
+      <div class="kid">
+        <div class="kidhead"><span class="who dia">🔵 다이아</span><span class="fit">자유복</span></div>
+        <p class="lunch none">도시락 없음</p>
+      </div>
+    </article>
+
+    <article class="day" data-date="2026-12-18">
+      <div class="dayhead">
+        <span class="date">12/18</span><span class="dow">(금)</span>
+        <span class="badge-today">오늘</span>
+      </div>
+      <div class="kid">
+        <div class="kidhead"><span class="who gold">🟡 골드</span><span class="fit">체육복</span></div>
+        <p class="lunch check">확인 필요<span class="sub">· 우유달걀찜 나오는 날</span></p>
+      </div>
+      <div class="kid">
+        <div class="kidhead"><span class="who dia">🔵 다이아</span><span class="fit">자유복</span></div>
+        <p class="lunch has">도시락 · <b>점심국 · 반찬 · 오후간식</b></p>
+      </div>
+      <div class="todo">
+        <span class="lbl">하원 후 세척</span>
+        <span><span class="k gold">골드</span> 실내화</span>
+        <span class="sep">·</span>
+        <span><span class="k dia">다이아</span> 이불</span>
+      </div>
+    </article>
+
+    <div class="weekend">
+      <span>12/19 토 · 12/20 일</span>
+      <span class="wk">주말 휴원</span>
+    </div>
+
+    <article class="day" data-date="2026-12-21">
+      <div class="dayhead">
+        <span class="date">12/21</span><span class="dow">(월)</span>
+        <span class="badge-today">오늘</span>
+      </div>
+      <div class="kid">
+        <div class="kidhead"><span class="who gold">🟡 골드</span><span class="fit">체육복</span></div>
+        <p class="lunch has">도시락 · <b>점심국 · 오후간식</b></p>
+      </div>
+      <div class="kid">
+        <div class="kidhead"><span class="who dia">🔵 다이아</span><span class="fit">자유복</span></div>
+        <p class="lunch has">도시락 · <b>오후간식</b></p>
+      </div>
+      <div class="todo col">
+        <span class="lbl">월요일 준비</span>
+        <span class="stack">
+          <span><span class="k gold">골드</span> 도서가방(빌린책·실내화) · 언어전달장 · 독서통장</span>
+          <span><span class="k dia">다이아</span> 이불가방</span>
+        </span>
+      </div>
+    </article>
+
+    <article class="day" data-date="2026-12-22">
+      <div class="dayhead">
+        <span class="date">12/22</span><span class="dow">(화)</span>
+        <span class="badge-today">오늘</span>
+      </div>
+      <div class="kid">
+        <div class="kidhead"><span class="who gold">🟡 골드</span><span class="fit">체육복</span></div>
+        <p class="lunch none">도시락 없음</p>
+      </div>
+      <div class="kid">
+        <div class="kidhead"><span class="who dia">🔵 다이아</span><span class="fit">자유복</span></div>
+        <p class="lunch none">도시락 없음</p>
+      </div>
+    </article>
+
+  </main>
+
+</div>
+
+<script>
+(function(){
+  var today = "";
+  try{
+    today = new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Seoul"});
+  }catch(e){
+    var d = new Date();
+    today = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  var hit = document.querySelector('.day[data-date="' + today + '"]');
+  if (hit){ hit.classList.add("today"); }
+})();
+</script>
+</body>
+</html>
