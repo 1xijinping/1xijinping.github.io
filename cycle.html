@@ -382,6 +382,35 @@
   .toggle.on.sage{background:var(--sage-soft);border-color:rgba(132,183,163,.6);color:var(--sage-d);box-shadow:inset 0 0 0 1px rgba(132,183,163,.3)}
   .day-status{font-size:11px;color:var(--muted);padding:0 2px 10px;line-height:1.5;min-height:18px}
 
+  /* ---------- 메모 날짜 선택 ---------- */
+  .sheet-head .dh{flex:1;min-width:0}
+  .dh-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .dh-label{
+    font-size:10.5px;font-weight:800;color:var(--coral-d);letter-spacing:.02em;
+    background:var(--coral-tint);border:1px solid rgba(227,124,114,.22);border-radius:999px;padding:3px 9px;
+  }
+  .dh-today{
+    margin-left:auto;font-size:11px;font-weight:800;color:var(--plum-d);background:var(--plum-soft);
+    border-radius:999px;padding:5px 11px;white-space:nowrap;
+  }
+  .dh-top .x{width:30px;height:30px;font-size:13px;flex:0 0 auto;margin-left:2px}
+  .dh-today:active{opacity:.72}
+  #dayDate{
+    display:block;width:100%;min-width:0;max-width:100%;
+    border:1px solid rgba(227,124,114,.38);border-radius:13px;background:var(--coral-tint);
+    padding:9px 11px;font-size:17px;font-weight:800;color:var(--ink);line-height:1.2;
+    font-variant-numeric:tabular-nums;letter-spacing:-0.015em;
+  }
+  #dayDate:focus{outline:none;border-color:rgba(227,124,114,.75);background:#fff}
+  .dh .sheet-sub{margin-top:6px}
+  .dr-note{
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+    font-size:11px;line-height:1.5;color:var(--plum-d);background:var(--plum-soft);
+    border-radius:11px;padding:8px 10px;margin:0 0 10px;
+  }
+  .dr-note b{font-weight:800}
+  .dr-note .undo{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--plum-d);text-decoration:underline;white-space:nowrap}
+
   .field-label{display:block;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.02em;margin:13px 0 6px}
   textarea, .input{
     width:100%;border:1px solid var(--line);border-radius:13px;background:var(--paper-2);
@@ -862,6 +891,8 @@ function closeSheets(){
   document.getElementById('backdrop').classList.remove('show');
   document.body.classList.remove('locked');
   sheetDate = null;
+  dayDirty = false;
+  dayMoveFrom = null;
 }
 var toastTimer = null;
 function toast(msg){
@@ -1229,6 +1260,8 @@ function renderAll(){
 /* ---------------- 날짜 시트 ---------------- */
 var sheetDate = null;
 var draftTags = {};
+var dayDirty = false;      // 시트를 연 뒤 글자·태그를 고쳤는지
+var dayMoveFrom = null;    // 날짜를 바꾸면서 옮겨오는 원래 메모 날짜
 
 function cycleAtStart(date){
   return (state.cycles || []).filter(function(c){ return c.start === date; })[0] || null;
@@ -1240,32 +1273,48 @@ function cycleAtEnd(date){
 function memoAt(date){
   return (state.memos || []).filter(function(m){ return m.date === date; })[0] || null;
 }
+function dayDateInput(){
+  return document.getElementById('dayDate');
+}
+function syncDayDateInput(v){
+  var el = dayDateInput();
+  if(el && el.value !== v) el.value = v;
+}
 
 function openDaySheet(date){
-  sheetDate = date;
-  var memo = memoAt(date);
+  sheetDate = isValidYmd(date) ? date : todayStr();
+  dayDirty = false;
+  dayMoveFrom = null;
   draftTags = {};
+  var memo = memoAt(sheetDate);
   ((memo && memo.tags) || []).forEach(function(t){ draftTags[t] = true; });
   renderDaySheet();
   openSheet(document.getElementById('sheetDay'));
 }
 
-function renderDaySheet(){
-  var date = sheetDate;
+function dayStatusText(date){
   var startC = cycleAtStart(date);
   var endC = cycleAtEnd(date);
-  var memo = memoAt(date);
   var a = analyze();
   var marks = buildMarks(a);
   var f = marks[date] || {};
-
   var status = [];
   if(startC) status.push('이 날이 생리 시작일');
   if(endC) status.push('이 날이 생리 종료일');
   if(f.period && !startC) status.push('생리 기간');
   if(f.pred) status.push('생리 예정일');
   if(f.fert) status.push(f.ovu ? '배란 예상일' : '가임기');
-  var statusTxt = status.length ? status.join(' · ') : '아직 표시된 기록이 없는 날이에요';
+  return status.length ? status.join(' · ') : '아직 표시된 기록이 없는 날이에요';
+}
+
+function renderDaySheet(textOverride){
+  var date = sheetDate;
+  if(!date) return;
+  var startC = cycleAtStart(date);
+  var endC = cycleAtEnd(date);
+  var memo = memoAt(date);
+  var memoText = (typeof textOverride === 'string') ? textOverride : (memo ? memo.text : '');
+  var statusTxt = dayStatusText(date);
 
   var tagHtml = '';
   TAG_PRESET.forEach(function(t){
@@ -1277,11 +1326,23 @@ function renderDaySheet(){
   });
   tagHtml += '<button class="tag add" data-act="tag-new">＋ 직접</button>';
 
+  var noteHtml = '';
+  if(dayMoveFrom && dayMoveFrom !== date){
+    noteHtml = '<div class="dr-note"><span>원래 <b>' + fmtDot(dayMoveFrom) + '</b> 메모를 이 날짜로 옮겨 저장해요</span>'
+      + '<button class="undo" data-act="day-move-cancel">그대로 두기</button></div>';
+  }
+
   var html = '<div class="grab"></div>'
-    + '<div class="sheet-head">'
-    +   '<div><h2>' + fmtKorean(date) + '</h2><div class="sheet-sub">' + statusTxt + '</div></div>'
-    +   '<button class="x" data-act="close-sheet" aria-label="닫기">✕</button>'
+    + '<div class="sheet-head" style="align-items:flex-start">'
+    +   '<div class="dh">'
+    +     '<div class="dh-top"><label class="dh-label" for="dayDate">날짜 선택</label>'
+    +       '<button class="dh-today" data-act="day-today">오늘</button>'
+    +       '<button class="x" data-act="close-sheet" aria-label="닫기">✕</button></div>'
+    +     '<input type="date" id="dayDate" value="' + date + '" min="2010-01-01" max="2030-12-31" aria-label="메모 날짜 선택">'
+    +     '<div class="sheet-sub" id="dayHeadSub"><b style="color:var(--ink-2);font-weight:700">' + fmtKorean(date) + '</b> · ' + statusTxt + '</div>'
+    +   '</div>'
     + '</div>'
+    + noteHtml
     + '<div class="toggle-row">'
     +   '<button class="toggle' + (startC ? ' on' : '') + '" data-act="day-toggle-start">🩸 생리 시작</button>'
     +   '<button class="toggle' + (endC ? ' on sage' : '') + '" data-act="day-toggle-end">✓ 생리 종료</button>'
@@ -1293,15 +1354,63 @@ function renderDaySheet(){
         : '생리 시작·종료를 눌러 이 날짜에 표시할 수 있어요')
     + '</div>'
     + '<label class="field-label" for="memoText">메모</label>'
-    + '<textarea id="memoText" placeholder="오늘 몸은 어땠어요? 병원 · 약 · 기분, 뭐든 좋아요.">' + esc(memo ? memo.text : '') + '</textarea>'
+    + '<textarea id="memoText" placeholder="오늘 몸은 어땠어요? 병원 · 약 · 기분, 뭐든 좋아요.">' + esc(memoText) + '</textarea>'
     + '<label class="field-label">태그</label>'
     + '<div class="tags" id="tagRow">' + tagHtml + '</div>'
     + '<div class="sheet-actions">'
-    +   '<button class="btn primary" data-act="day-save">저장</button>'
+    +   '<button class="btn primary" data-act="day-save">' + (date === todayStr() ? '저장' : fmtMD(date) + '에 저장') + '</button>'
     +   (memo ? '<button class="btn ghost" data-act="day-del-memo">메모 삭제</button>' : '')
     + '</div>';
 
   document.getElementById('sheetDay').innerHTML = html;
+
+  var ta = document.getElementById('memoText');
+  if(ta){
+    ta.addEventListener('input', function(){ dayDirty = true; });
+  }
+  var dd = dayDateInput();
+  if(dd){
+    dd.addEventListener('change', function(){
+      onDayDateChange(dd.value);
+    });
+  }
+}
+
+/* 날짜 선택기에서 날짜를 바꿨을 때 */
+function onDayDateChange(v){
+  if(!isValidYmd(v)){ syncDayDateInput(sheetDate); return; }
+  v = v < '2010-01-01' ? '2010-01-01' : (v > '2030-12-31' ? '2030-12-31' : v);
+  if(v === sheetDate){ syncDayDateInput(sheetDate); return; }
+
+  var ta = document.getElementById('memoText');
+  var curMemo = memoAt(sheetDate);
+  var typed = ta ? ta.value : (curMemo ? curMemo.text : '');
+  var dirty = dayDirty || (typed !== (curMemo ? curMemo.text : ''));
+  var carrying = dirty && (!!String(typed).trim() || Object.keys(draftTags).length > 0);
+
+  /* 옮기려는 날짜에 이미 메모가 있으면 덮어쓰지 않는다 */
+  if(carrying && memoAt(v)){
+    syncDayDateInput(sheetDate);
+    toast(fmtMD(v) + '에는 이미 메모가 있어요 · 그 날짜를 눌러 수정해 주세요');
+    return;
+  }
+
+  var from = sheetDate;
+  sheetDate = v;
+  if(carrying){
+    dayMoveFrom = curMemo ? from : null;
+    dayDirty = true;
+    renderDaySheet(typed);
+    toast(curMemo ? '이 날짜로 옮겨요' : fmtMD(v) + '에 저장할 날짜로 골랐어요');
+  } else {
+    dayMoveFrom = null;
+    dayDirty = false;
+    draftTags = {};
+    var m = memoAt(v);
+    ((m && m.tags) || []).forEach(function(t){ draftTags[t] = true; });
+    renderDaySheet();
+  }
+  syncDayDateInput(sheetDate);
 }
 
 function updateDayToggles(){
@@ -1320,6 +1429,10 @@ function updateDayToggles(){
       : startC ? '이 주기: ' + fmtMD(startC.start) + ' 시작 · 진행 중'
       : endC ? '이 주기: ' + fmtMD(endC.start) + ' – ' + fmtMD(endC.end) + ' 종료'
       : '생리 시작·종료를 눌러 이 날짜에 표시할 수 있어요';
+  }
+  var sub = document.getElementById('dayHeadSub');
+  if(sub){
+    sub.innerHTML = '<b style="color:var(--ink-2);font-weight:700">' + fmtKorean(date) + '</b> · ' + dayStatusText(date);
   }
 }
 
@@ -1369,10 +1482,12 @@ function toggleDayEnd(){
 
 function saveDay(){
   if(!sheetDate) return;
+  var savedDate = sheetDate;
   var ta = document.getElementById('memoText');
   var text = ta ? ta.value.trim() : '';
   var tags = Object.keys(draftTags);
-  var ex = memoAt(sheetDate);
+  var ex = memoAt(savedDate);
+  var moveFrom = (dayMoveFrom && dayMoveFrom !== savedDate && memoAt(dayMoveFrom)) ? dayMoveFrom : null;
   if(!text && !tags.length){
     if(ex){
       state.memos = state.memos.filter(function(m){ return m !== ex; });
@@ -1386,12 +1501,16 @@ function saveDay(){
   }
   if(ex){
     ex.text = text; ex.tags = tags;
+    if(moveFrom) state.memos = state.memos.filter(function(m){ return m.date !== moveFrom; });
   } else {
-    state.memos.push({ id: uid('m'), date: sheetDate, text: text, tags: tags });
+    if(moveFrom) state.memos = state.memos.filter(function(m){ return m.date !== moveFrom; });
+    state.memos.push({ id: uid('m'), date: savedDate, text: text, tags: tags });
   }
   state.memos.sort(function(a,b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
   save(); renderAll(); closeSheets();
-  toast('기록했어요');
+  toast(moveFrom
+    ? fmtMD(moveFrom) + ' 메모를 ' + fmtMD(savedDate) + '로 옮겨 저장했어요'
+    : (savedDate === todayStr() ? '기록했어요' : fmtMD(savedDate) + '에 기록했어요'));
 }
 
 /* ---------------- 주기 편집 시트 ---------------- */
@@ -1813,6 +1932,7 @@ document.addEventListener('click', function(e){
 
     case 'tag-toggle':
       if(draftTags[val]) delete draftTags[val]; else draftTags[val] = true;
+      dayDirty = true;
       el.classList.toggle('on', !!draftTags[val]);
       return;
 
@@ -1822,6 +1942,22 @@ document.addEventListener('click', function(e){
       el.outerHTML = '<button class="tag add" data-act="tag-new"><input id="newTag" placeholder="태그" maxlength="12"></button>';
       var inp = document.getElementById('newTag');
       if(inp) inp.focus();
+      return;
+
+    case 'day-today':
+      var td = todayStr();
+      if(td === sheetDate){ toast('이미 오늘이에요'); return; }
+      onDayDateChange(td);
+      return;
+
+    case 'day-move-cancel':
+      if(dayMoveFrom){
+        var keepTxt = (document.getElementById('memoText') || {}).value || '';
+        sheetDate = dayMoveFrom;
+        dayMoveFrom = null;
+        renderDaySheet(keepTxt);
+        toast('원래 날짜로 되돌렸어요');
+      }
       return;
 
     case 'cycle-add': openCycleSheet(null); return;
@@ -1918,6 +2054,7 @@ document.addEventListener('keydown', function(e){
     if(v){
       var draftText = (document.getElementById('memoText') || {}).value || '';
       draftTags[v] = true;
+      dayDirty = true;
       renderDaySheet();
       var ta = document.getElementById('memoText');
       if(ta) ta.value = draftText;
