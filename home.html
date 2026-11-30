@@ -41,8 +41,10 @@
     --serif:"Iowan Old Style","Palatino Linotype",Palatino,"AppleMyungjo","Nanum Myeongjo",Georgia,serif;
     --diary:#AE553A;
     --cycle:#CE6488;
+    --dday:#C22A45;
     --hu:#5F7F8C;
     --hj:#6E8F6A;
+    --allergy:#3D78C4;
     --cut:#C98A0B;
     --photo:#7F6BFF;
     --routine:#C79A05;
@@ -63,8 +65,10 @@
     --shadow-tap:0 1px 2px rgba(0,0,0,.4);
     --diary:#E08E6F;
     --cycle:#E68FA9;
+    --dday:#FF7A85;
     --hu:#9AA6B8;
     --hj:#9CC094;
+    --allergy:#8AB6F2;
     --cut:#E9B93C;
     --photo:#A79AFF;
     --routine:#E8C24B;
@@ -377,7 +381,7 @@
       <div class="sec-hd">
         <h2 id="secGemma">젬마</h2>
         <span class="rule"></span>
-        <span class="cnt">4</span>
+        <span class="cnt">5</span>
       </div>
       <div class="apps">
         <a class="app" href="./gemma-photo-studio.html" style="--c:var(--photo)">
@@ -396,6 +400,10 @@
           <span class="em" aria-hidden="true">🌸</span>
           <span class="txt"><span class="nm">싸이클</span><span class="nt">주기 기록 · 메모</span></span>
         </a>
+        <a class="app" href="./dday.html" style="--c:var(--dday)">
+          <span class="em" aria-hidden="true">⏳</span>
+          <span class="txt"><span class="nm">디데이</span><span class="nt">D-day · 남은 날</span></span>
+        </a>
       </div>
     </section>
 
@@ -403,11 +411,11 @@
       <button class="fold-hd" id="familyBtn" type="button" aria-expanded="false" aria-controls="familyApps">
         <span class="h2" id="secFamily">가족용</span>
         <span class="rule"></span>
-        <span class="cnt">4</span>
+        <span class="cnt">5</span>
         <span class="fstate" id="familyState">펼치기</span>
         <span class="chev" aria-hidden="true">▾</span>
       </button>
-      <p class="fold-preview" id="familyPreview">포켓몬루틴 · 아이들영상 · 아빠용(전체) · 아빠용(간단)</p>
+      <p class="fold-preview" id="familyPreview">포켓몬루틴 · 아이들영상 · 아빠용(전체) · 아빠용(간단) · 알레르기</p>
       <div class="fold" id="familyFold">
         <div class="fold-in" id="familyApps" role="region" aria-labelledby="secFamily">
           <div class="apps">
@@ -427,6 +435,10 @@
             <a class="app" href="./hj.html" style="--c:var(--hj)">
               <span class="em" aria-hidden="true">📋</span>
               <span class="txt"><span class="nm">아빠용(간단)</span><span class="nt">일주일치 도시락만</span></span>
+            </a>
+            <a class="app" href="./allergy.html" style="--c:var(--allergy)">
+              <span class="em" aria-hidden="true">🧪</span>
+              <span class="txt"><span class="nm">알레르기</span><span class="nt">검사 수치 · 추이</span></span>
             </a>
           </div>
         </div>
