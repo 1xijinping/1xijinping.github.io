@@ -252,6 +252,8 @@
     display:flex;gap:6px;align-items:flex-start;
   }
   .note b{color:var(--sub);font-weight:700}
+  #cnFrameNote[hidden]{display:none}
+  #cnFrameNote{font-size:11px}
 
   .brushwrap{display:flex;align-items:center;gap:10px;flex:1}
   .brushviz{
@@ -364,6 +366,47 @@
   }
   .bgsw .sw[data-bg="photo"] span{font-size:9px;color:#c9cfe0;text-shadow:none}
   .bgsw .sw .swico{font-size:16px;line-height:1;margin-bottom:1px}
+
+  /* 프레임(템플릿) 고르기 */
+  .frsw{display:flex;gap:7px;flex:1}
+  .frsw .fr{
+    flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;
+    padding:5px 3px 6px;border-radius:12px;background:var(--panel2);
+    border:1.5px solid var(--line);color:var(--sub);
+    font-size:10.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;
+  }
+  .frsw .fr.on{border-color:var(--acc);background:rgba(169,155,255,.13);color:#fff}
+  .frsw .p{
+    position:relative;display:block;width:100%;max-width:56px;aspect-ratio:1/1;
+    border-radius:7px;overflow:hidden;background:#0d0f14;
+  }
+  .frsw .p-basic{background:linear-gradient(160deg,#2b3040,#141720)}
+  .frsw .p-basic::before{
+    content:"";position:absolute;left:20%;right:20%;top:40%;height:3px;border-radius:2px;
+    background:#fff;box-shadow:0 7px 0 rgba(255,255,255,.55);
+  }
+  .frsw .p-mag{
+    background:
+      linear-gradient(180deg,rgba(0,0,0,.86),rgba(0,0,0,0) 52%),
+      linear-gradient(135deg,#c78d5f,#6b4630);
+  }
+  .frsw .p-mag::before{
+    content:"";position:absolute;left:14%;right:40%;top:15%;height:2px;border-radius:1px;
+    background:#fff;box-shadow:0 5px 0 rgba(255,255,255,.95),0 11px 0 rgba(255,255,255,.6);
+  }
+  .frsw .p-split{
+    background:
+      linear-gradient(180deg,#0000 0 67%,#F5F1E8 67%),
+      linear-gradient(135deg,#d9a06a,#7a5334);
+  }
+  .frsw .p-split::before{
+    content:"";position:absolute;left:24%;right:24%;top:75.5%;height:2px;border-radius:1px;
+    background:#2C2824;
+  }
+  .frsw .p-split::after{
+    content:"";position:absolute;left:30%;right:30%;top:84%;height:2px;border-radius:1px;
+    background:#CFC4AC;
+  }
 
   /* 글자 패널 */
   .field.ta{
@@ -684,6 +727,15 @@
       <!-- 배경 -->
       <div class="cnpane on" data-cnpane="cnbg">
         <div class="row">
+          <span class="lbl">프레임</span>
+          <div class="frsw" id="cnFrames">
+            <button class="fr on" data-frame="basic"><i class="p p-basic"></i><span>기본</span></button>
+            <button class="fr" data-frame="magazine"><i class="p p-mag"></i><span>매거진</span></button>
+            <button class="fr" data-frame="split"><i class="p p-split"></i><span>크림 분할</span></button>
+          </div>
+        </div>
+        <p class="note" id="cnFrameNote" hidden></p>
+        <div class="row" id="cnBgRow">
           <span class="lbl">배경</span>
           <div class="bgsw" id="cnBgs">
             <button class="sw on" data-bg="photo"><span class="swico">📷</span><span>내 사진</span></button>
@@ -718,6 +770,10 @@
       <!-- 글자 -->
       <div class="cnpane" data-cnpane="cntext">
         <div class="row">
+          <span class="lbl">상단 태그</span>
+          <input class="field" id="cnTag" type="text" placeholder="예: BUSAN · WINTER 2026">
+        </div>
+        <div class="row">
           <span class="lbl">제목</span>
           <textarea class="field ta" id="cnTitle" rows="2" placeholder="제목을 적어 주세요"></textarea>
         </div>
@@ -725,6 +781,11 @@
           <span class="lbl">본문</span>
           <textarea class="field ta" id="cnBody" rows="3" placeholder="본문을 적어 주세요"></textarea>
         </div>
+        <div class="row">
+          <span class="lbl">하단 한 줄</span>
+          <input class="field" id="cnSub" type="text" placeholder="예: 영화의전당 · 센텀시티 · 해운대">
+        </div>
+        <p class="note">💡 매거진·크림 분할은 ‘상단 태그’·‘하단 한 줄’도 함께 써요.</p>
         <div class="row">
           <span class="lbl">폰트</span>
           <div class="chips wrap" id="cnFonts">
@@ -745,7 +806,7 @@
           <input type="range" id="cnBSize" min="24" max="80" step="2" value="44">
           <span class="val" id="cnBSizeVal">44</span>
         </div>
-        <div class="row">
+        <div class="row" id="cnStyleRow">
           <span class="lbl">글자</span>
           <div class="tstyles" id="cnStyles">
             <button data-style="white" class="on"><i><b style="color:#fff">가</b></i><span>흰색</span></button>
@@ -754,7 +815,7 @@
             <button data-style="blackOutline"><i style="background:#8fa2b8"><b style="color:#14161b;-webkit-text-stroke:1.4px #fff">가</b></i><span>검정+테두리</span></button>
           </div>
         </div>
-        <div class="row">
+        <div class="row" id="cnPosRow">
           <span class="lbl">위치</span>
           <div class="seg small" data-cngroup="pos">
             <button data-val="top">위</button>
@@ -762,7 +823,7 @@
             <button data-val="bottom">아래</button>
           </div>
         </div>
-        <div class="row">
+        <div class="row" id="cnAlignRow">
           <span class="lbl">정렬</span>
           <div class="seg small" data-cngroup="align">
             <button data-val="left">왼쪽</button>
@@ -2176,6 +2237,13 @@
 
   var cn = { ratio: '1:1', fmt: 'jpeg', counter: true, wm: 'none', slides: [], cur: 0 };
 
+  /* 프레임(템플릿) 3종 */
+  var FRAME_NOTES = {
+    basic: '',
+    magazine: '매거진: 사진이 카드에 꽉 차고 위쪽에 어둡게 그라데이션이 깔려요. 글자는 왼쪽 위에 태그·제목·한 줄 순서로 올라가요.',
+    split: '크림 분할: 위 68%는 사진, 아래는 크림 패널이에요. 글자는 패널 가운데에 태그·제목·구분선·한 줄 순서로 들어가요.'
+  };
+
   var editView = q('#editView');
   var cardView = q('#cardView');
   var stageEl  = q('#cnStage');
@@ -2203,7 +2271,8 @@
 
   function newSlide(from) {
     var s = {
-      title: '', body: '',
+      title: '', body: '', tag: '', sub: '',
+      frame: 'basic',
       bg: 'black', photo: null, photoURL: null, overlay: 30, photoPos: 'center',
       font: 'pretendard', titleSize: 76, bodySize: 44,
       style: 'white', pos: 'center', align: 'center',
@@ -2214,6 +2283,7 @@
       s.photoPos = from.photoPos;
       s.font = from.font; s.titleSize = from.titleSize; s.bodySize = from.bodySize;
       s.style = from.style; s.pos = from.pos; s.align = from.align;
+      s.frame = from.frame;
     }
     return s;
   }
@@ -2298,6 +2368,234 @@
     } else {
       ctx.fillStyle = b.c;
       ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  /* ---------------- 프레임: 매거진 · 크림 분할 ---------------- */
+
+  function frameOf(slide) {
+    var f = slide && slide.frame;
+    return (f === 'magazine' || f === 'split') ? f : 'basic';
+  }
+
+  // 사진을 틀에 꽉 차게(cover) 자르고 위치를 맞춘다
+  function coverPhoto(ctx, img, x, y, w, h, pos) {
+    var iw = img.naturalWidth || img.width || 1;
+    var ih = img.naturalHeight || img.height || 1;
+    var k = Math.max(w / iw, h / ih);
+    var dw = iw * k, dh = ih * k;
+    var ox = x + (w - dw) / 2, oy = y + (h - dh) / 2;
+    if (pos === 'top') oy = y;
+    else if (pos === 'bottom') oy = y + h - dh;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    ctx.drawImage(img, ox, oy, dw, dh);
+    ctx.restore();
+  }
+
+  function emptyPhotoBg(ctx, W, H) {
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#262a36');
+    g.addColorStop(1, '#12141b');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function setTracking(ctx, px) {
+    try { ctx.letterSpacing = px + 'px'; } catch (e) {}
+  }
+
+  function resetTracking(ctx) {
+    try { ctx.letterSpacing = '0px'; } catch (e) {}
+  }
+
+  // 한 줄짜리 글씨를 폭에 맞춰 줄인다 (자르지 않음)
+  function fitOneLine(ctx, weight, fam, text, px, maxW, minPx) {
+    var size = px;
+    ctx.font = weight + ' ' + size + 'px ' + fam;
+    while (size > (minPx || 10) && ctx.measureText(text).width > maxW) {
+      size -= 1;
+      ctx.font = weight + ' ' + size + 'px ' + fam;
+    }
+    return size;
+  }
+
+  // 프레임에 쓰일 두 번째 한 줄 (하단 한 줄 → 없으면 본문 첫 줄)
+  function subLine(slide) {
+    var sub = String(slide.sub || '').trim();
+    if (sub) return sub.split(/\r?\n/)[0];
+    var body = String(slide.body || '').trim();
+    return body ? body.split(/\r?\n/)[0] : '';
+  }
+
+  function drawMagazine(ctx, W, H, slide) {
+    if (slide.photo) coverPhoto(ctx, slide.photo, 0, 0, W, H, slide.photoPos);
+    else emptyPhotoBg(ctx, W, H);
+
+    // 위쪽만 은은하게 어둡게 (글씨가 읽히도록)
+    var shade = Math.min(0.95, 0.30 + (Number(slide.overlay) || 0) * 0.009);
+    var gh = Math.round(H * 0.54);
+    var g = ctx.createLinearGradient(0, 0, 0, gh);
+    g.addColorStop(0, 'rgba(0,0,0,' + shade.toFixed(3) + ')');
+    g.addColorStop(0.5, 'rgba(0,0,0,' + (shade * 0.32).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, gh);
+
+    var f = FONTS[slide.font] || FONTS.pretendard;
+    var tk = Math.max(0.6, Math.min(1.6, (Number(slide.titleSize) || 76) / 76));
+    var bk = Math.max(0.7, Math.min(1.5, (Number(slide.bodySize) || 44) / 44));
+    var padX = Math.round(W * 0.075);
+    var maxW = W - padX * 2;
+
+    var tag = String(slide.tag || '').trim().toUpperCase();
+    var title = String(slide.title || '').trim();
+    var sub = subLine(slide);
+    if (!tag && !title && !sub) return;
+
+    var tagPx = Math.round(W * 0.0225);
+    var titlePx = Math.round(W * 0.058 * tk);
+    var subPx = Math.round(W * 0.0275 * bk);
+    var y = Math.round(H * 0.082);
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.shadowColor = 'rgba(0,0,0,0.32)';
+    ctx.shadowBlur = Math.round(W * 0.014);
+    ctx.shadowOffsetY = Math.round(H * 0.002);
+
+    if (tag) {
+      setTracking(ctx, Math.round(tagPx * 0.26));
+      var tp = fitOneLine(ctx, '500', f.fam, tag, tagPx, maxW, 9);
+      ctx.fillStyle = 'rgba(255,255,255,0.84)';
+      ctx.fillText(tag, padX, y);
+      resetTracking(ctx);
+      y += Math.round(tp * 1.62);
+    }
+
+    if (title) {
+      ctx.font = '600 ' + titlePx + 'px ' + f.fam;
+      var lines = wrapLines(ctx, title, maxW);
+      var guard = 0;
+      while (lines.length > 3 && titlePx > Math.round(W * 0.036) && guard++ < 24) {
+        titlePx = Math.round(titlePx * 0.92);
+        ctx.font = '600 ' + titlePx + 'px ' + f.fam;
+        lines = wrapLines(ctx, title, maxW);
+      }
+      var lh = Math.round(titlePx * 1.2);
+      ctx.fillStyle = '#ffffff';
+      for (var i = 0; i < lines.length; i++) ctx.fillText(lines[i], padX, y + i * lh);
+      y += lines.length * lh;
+      if (sub) y += Math.round(H * 0.006);
+    }
+
+    if (sub) {
+      var sp = subPx, sLines = [];
+      for (var a = 0; a < 6; a++) {
+        ctx.font = '400 ' + sp + 'px ' + f.fam;
+        sLines = wrapLines(ctx, sub, maxW);
+        if (sLines.length <= 2) break;
+        sp = Math.round(sp * 0.88);
+      }
+      var slh = Math.round(sp * 1.45);
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      for (var k = 0; k < sLines.length; k++) ctx.fillText(sLines[k], padX, y + k * slh);
+    }
+    ctx.shadowColor = 'rgba(0,0,0,0)';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+  }
+
+  function drawSplit(ctx, W, H, slide, opt) {
+    var photoH = Math.round(H * 0.68);
+    if (slide.photo) coverPhoto(ctx, slide.photo, 0, 0, W, photoH, slide.photoPos);
+    else emptyPhotoBg(ctx, W, photoH);
+
+    var panelH = H - photoH;
+    ctx.fillStyle = '#F5F1E8';
+    ctx.fillRect(0, photoH, W, panelH);
+
+    var f = FONTS[slide.font] || FONTS.pretendard;
+    var tk = Math.max(0.6, Math.min(1.6, (Number(slide.titleSize) || 76) / 76));
+    var bk = Math.max(0.7, Math.min(1.5, (Number(slide.bodySize) || 44) / 44));
+    var padX = Math.round(W * 0.10);
+    var maxW = W - padX * 2;
+
+    var tag = String(slide.tag || '').trim().toUpperCase();
+    var title = String(slide.title || '').trim();
+    var foot = subLine(slide);
+
+    var tagPx = Math.round(W * 0.0195);
+    var titlePx = Math.round(W * 0.048 * tk);
+    var footPx = Math.round(W * 0.0215 * bk);
+    var titleLh = Math.round(titlePx * 1.26);
+    var tagH = tag ? Math.round(tagPx * 1.35) : 0;
+    var footH = foot ? Math.round(footPx * 1.4) : 0;
+    var gapTag = tag ? Math.round(panelH * 0.075) : 0;
+    var gapDiv1 = Math.round(panelH * 0.062);
+    var gapDiv2 = Math.round(panelH * 0.075);
+    var divH = Math.max(2, Math.round(H * 0.0022));
+
+    var lines = [];
+    if (title) {
+      ctx.font = '600 ' + titlePx + 'px ' + f.fam;
+      lines = wrapLines(ctx, title, maxW);
+      var guard = 0;
+      while (lines.length > 2 && titlePx > Math.round(W * 0.034) && guard++ < 24) {
+        titlePx = Math.round(titlePx * 0.93);
+        titleLh = Math.round(titlePx * 1.26);
+        ctx.font = '600 ' + titlePx + 'px ' + f.fam;
+        lines = wrapLines(ctx, title, maxW);
+      }
+    }
+
+    var total = tagH + gapTag + lines.length * titleLh + gapDiv1 + divH + gapDiv2 + footH;
+    if (!tag && !lines.length) {
+      gapDiv1 = 0; gapDiv2 = 0; divH = 0;
+      total = footH;
+    }
+    if (!tag && !lines.length && !foot) return;
+
+    var marksOn = (cn.wm && cn.wm !== 'none') || (cn.counter && opt && opt.total > 1);
+    var lift = marksOn ? Math.round(panelH * 0.05) : 0;
+    var y = photoH + Math.round((panelH - total) / 2) - lift;
+    if (y < photoH + 8) y = photoH + 8;
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    var cxw = Math.round(W / 2);
+
+    if (tag) {
+      setTracking(ctx, Math.round(tagPx * 0.22));
+      var tp = fitOneLine(ctx, '600', f.fam, tag, tagPx, maxW, 9);
+      ctx.fillStyle = '#8C7A5B';
+      ctx.fillText(tag, cxw, y);
+      resetTracking(ctx);
+      y += tagH + gapTag;
+    }
+
+    if (lines.length) {
+      ctx.font = '600 ' + titlePx + 'px ' + f.fam;
+      ctx.fillStyle = '#2C2824';
+      for (var i = 0; i < lines.length; i++) ctx.fillText(lines[i], cxw, y + i * titleLh);
+      y += lines.length * titleLh;
+    }
+
+    // 짧고 얇은 가로 구분선
+    if (lines.length || tag) {
+      y += gapDiv1;
+      var divW = Math.round(W * 0.095);
+      ctx.fillStyle = '#C9BDA3';
+      ctx.fillRect(Math.round(W / 2 - divW / 2), y, divW, divH);
+      y += divH + gapDiv2;
+    }
+
+    if (foot) {
+      var fp = fitOneLine(ctx, '400', f.fam, foot, footPx, maxW, 10);
+      ctx.fillStyle = '#7A7267';
+      ctx.fillText(foot, cxw, y);
     }
   }
 
@@ -2412,9 +2710,15 @@
   }
 
   function drawMarks(ctx, W, H, slide, opt) {
+    var fr = frameOf(slide);
     var padX = Math.round(W * 0.085);
-    var padY = Math.round(H * 0.058);
-    var dark = isLightBg(slide);
+    var padY = Math.round(H * (fr === 'split' ? 0.030 : 0.058));
+    var dark = (opt && typeof opt.light === 'boolean') ? opt.light : isLightBg(slide);
+    if (fr === 'magazine') {
+      ctx.shadowColor = 'rgba(0,0,0,0.55)';
+      ctx.shadowBlur = Math.round(W * 0.012);
+      ctx.shadowOffsetY = 0;
+    }
     var base = dark ? 'rgba(28,30,38,' : 'rgba(255,255,255,';
     ctx.textBaseline = 'bottom';
     ctx.font = '700 ' + Math.round(W * 0.026) + 'px ' + FONTS.pretendard.fam;
@@ -2429,15 +2733,29 @@
       ctx.fillStyle = base + (dark ? '0.5)' : '0.55)');
       ctx.fillText(cn.wm, padX, H - padY);
     }
+    ctx.shadowColor = 'rgba(0,0,0,0)';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
   }
 
   function paint(ctx, W, H, slide, opt) {
-    var s = W / BASE;
+    var o = opt || {};
+    var fr = frameOf(slide);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    drawBg(ctx, W, H, slide);
-    drawTexts(ctx, W, H, slide, s);
-    drawMarks(ctx, W, H, slide, opt || {});
+    resetTracking(ctx);
+    if (fr === 'magazine') {
+      drawMagazine(ctx, W, H, slide);
+      o = { index: o.index, total: o.total, light: false };
+    } else if (fr === 'split') {
+      drawSplit(ctx, W, H, slide, o);
+      o = { index: o.index, total: o.total, light: true };
+    } else {
+      drawBg(ctx, W, H, slide);
+      drawTexts(ctx, W, H, slide, W / BASE);
+      o = { index: o.index, total: o.total };
+    }
+    drawMarks(ctx, W, H, slide, o);
   }
 
   /* ---------------- 미리보기 ---------------- */
@@ -2459,7 +2777,7 @@
   function updateHint() {
     var s = cur();
     if (!s) return;
-    hintEl.style.display = (String(s.title).trim() || String(s.body).trim()) ? 'none' : 'grid';
+    hintEl.style.display = (String(s.title).trim() || String(s.body).trim() || String(s.tag || '').trim() || String(s.sub || '').trim() || frameOf(s) !== 'basic') ? 'none' : 'grid';
   }
 
   function updateInfo() {
@@ -2593,16 +2911,29 @@
   function syncControls() {
     var s = cur();
     if (!s) return;
+    var fr = frameOf(s);
     q('#cnTitle').value = s.title;
     q('#cnBody').value = s.body;
+    q('#cnTag').value = s.tag || '';
+    q('#cnSub').value = s.sub || '';
+    setOn('#cnFrames .fr', function (b) { return b.dataset.frame === fr; });
+    var fnote = q('#cnFrameNote');
+    if (fnote) {
+      fnote.hidden = (fr === 'basic');
+      fnote.textContent = fr === 'basic' ? '' : '💡 ' + FRAME_NOTES[fr];
+    }
+    q('#cnBgRow').classList.toggle('dim', fr !== 'basic');
+    q('#cnStyleRow').classList.toggle('dim', fr !== 'basic');
+    q('#cnPosRow').classList.toggle('dim', fr !== 'basic');
+    q('#cnAlignRow').classList.toggle('dim', fr !== 'basic');
     q('#cnTSize').value = s.titleSize;
     q('#cnTSizeVal').textContent = String(s.titleSize);
     q('#cnBSize').value = s.bodySize;
     q('#cnBSizeVal').textContent = String(s.bodySize);
     q('#cnOverlay').value = s.overlay;
     q('#cnOverlayVal').textContent = s.overlay + '%';
-    q('#cnOverlayRow').classList.toggle('dim', s.bg !== 'photo');
-    q('#cnPhotoPosRow').classList.toggle('dim', s.bg !== 'photo');
+    q('#cnOverlayRow').classList.toggle('dim', s.bg !== 'photo' || fr === 'split');
+    q('#cnPhotoPosRow').classList.toggle('dim', s.bg !== 'photo' && fr === 'basic');
     setOn('.seg[data-cngroup="photopos"] button', function (b) { return b.dataset.val === s.photoPos; });
     setOn('#cnBgs .sw', function (b) { return b.dataset.bg === s.bg; });
     setOn('#cnFonts .chip', function (b) { return b.dataset.font === s.font; });
@@ -2626,7 +2957,7 @@
     warmTimer = setTimeout(function () {
       var s = cur();
       if (!s) return;
-      var txt = (s.title + ' ' + s.body) || '가나다';
+      var txt = (s.title + ' ' + s.body + ' ' + (s.tag || '') + ' ' + (s.sub || '')) || '가나다';
       ensureFont(s.font, txt).then(function () {
         // 그 사이에 새로 받은 글자 조각(서브셋)이 있으면 그 폰트로 다시 그린다
         var now = cur();
@@ -2635,9 +2966,9 @@
     }, 200);
   }
 
-  ['cnTitle', 'cnBody'].forEach(function (id) {
-    var el = q('#' + id);
-    var key = id === 'cnTitle' ? 'title' : 'body';
+  [['cnTitle', 'title'], ['cnBody', 'body'], ['cnTag', 'tag'], ['cnSub', 'sub']].forEach(function (pair) {
+    var el = q('#' + pair[0]);
+    var key = pair[1];
     el.addEventListener('input', function (e) {
       var s = cur();
       if (!s) return;
@@ -2650,6 +2981,16 @@
     });
   });
 
+  qa('#cnFrames .fr').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var s = cur(); if (!s) return;
+      s.frame = b.dataset.frame;
+      syncControls();
+      render();
+      if (frameOf(s) !== 'basic' && !s.photo) toast('사진을 고르면 프레임이 완성돼요');
+    });
+  });
+
   qa('#cnFonts .chip').forEach(function (b) {
     b.addEventListener('click', function () {
       var s = cur();
@@ -2657,7 +2998,7 @@
       s.font = b.dataset.font;
       syncControls();
       render();
-      ensureFontAndRedraw(b.dataset.font, (s.title + ' ' + s.body) || '가나다 카드뉴스');
+      ensureFontAndRedraw(b.dataset.font, (s.title + ' ' + s.body + ' ' + (s.tag || '') + ' ' + (s.sub || '')) || '가나다 카드뉴스');
     });
   });
 
@@ -2829,7 +3170,7 @@
   function withFontsReady(fn) {
     var s = cur();
     if (!s || fontsReady(s)) { fn(); return; }
-    ensureFont(s.font, (s.title + ' ' + s.body) || '가나다').then(function () {
+    ensureFont(s.font, (s.title + ' ' + s.body + ' ' + (s.tag || '') + ' ' + (s.sub || '')) || '가나다').then(function () {
       render();
       setTimeout(fn, 40);
     });
