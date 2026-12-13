@@ -1038,18 +1038,16 @@ const KIDS = {
     try{
       var synth = window.speechSynthesis;
       var token = ++speakToken;
-      synth.cancel();
-      setTimeout(function(){
-        if(token !== speakToken) return;
-        items.forEach(function(it){
-          if(!it || !it.t) return;
-          var u = new SpeechSynthesisUtterance(String(it.t));
-          var lang = it.lang || 'ko-KR', base = lang.slice(0,2);
-          u.lang = lang; u.rate = it.rate || (base === 'ko' ? 0.9 : 0.82); u.pitch = it.pitch || 1.12;
-          var v = findVoice(lang); if(v) u.voice = v;
-          synth.speak(u);
-        });
-      }, 55);
+      if(synth.speaking || synth.pending){ synth.cancel(); }
+      if(synth.paused){ try{ synth.resume(); }catch(e){} }
+      items.forEach(function(it){
+        if(token !== speakToken || !it || !it.t) return;
+        var u = new SpeechSynthesisUtterance(String(it.t));
+        var lang = it.lang || 'ko-KR', base = lang.slice(0,2);
+        u.lang = lang; u.rate = it.rate || (base === 'ko' ? 0.9 : 0.82); u.pitch = it.pitch || 1.12;
+        var v = findVoice(lang); if(v) u.voice = v;
+        synth.speak(u);
+      });
     }catch(e){}
   }
   function speakQuestion(){
