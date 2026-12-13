@@ -225,9 +225,19 @@
   .qhead .qnum{font-size:clamp(10px,1.5vh,12px);font-weight:900;color:#9aa5b8;}
   .qhead .spacer{flex:1 1 0;}
   .speakbtn{
-    flex:0 0 auto;width:34px;height:34px;border-radius:999px;background:#F2F6FF;display:grid;place-items:center;font-size:17px;
+    flex:0 0 auto;min-height:36px;padding:0 10px;border-radius:999px;background:#F2F6FF;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    font-size:17px;font-weight:900;color:#4b5570;line-height:1;
+    position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;box-shadow:0 2px 0 rgba(43,43,58,.06);
   }
-  .speakbtn:active{transform:scale(.92);}
+  .speakbtn .spktxt{font-size:12.5px;letter-spacing:-.3px;line-height:1;}
+  .speakbtn:active{transform:scale(.94);}
+  body[data-kid="diamond"] .speakbtn{
+    min-height:46px;padding:0 16px;background:var(--accent-soft);color:var(--dia-deep);
+    font-size:21px;box-shadow:0 3px 0 rgba(11,74,102,.14);border:2px solid #9FD4F5;
+  }
+  body[data-kid="diamond"] .speakbtn .spktxt{font-size:14.5px;}
   .qbody{
     flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
     text-align:center;overflow:hidden;
@@ -404,6 +414,65 @@
   .limitscreen h2{margin:0;font-size:clamp(20px,3.6vh,30px);font-weight:900;letter-spacing:-.8px;}
   .limitscreen p{margin:0;font-size:clamp(12px,1.9vh,15px);font-weight:800;color:#63708a;line-height:1.5;word-break:keep-all;}
 
+  /* ---------- write mode (한글 획순 따라쓰기) ---------- */
+  .writelayout{
+    flex:1 1 auto;min-height:0;width:100%;max-width:820px;margin:0 auto;
+    display:flex;flex-direction:column;gap:clamp(5px,1.1vh,11px);
+  }
+  .wmon{
+    flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:0;
+    background:#fff;border-radius:18px;padding:5px 10px;box-shadow:var(--shadow);border:3px solid #fff;
+  }
+  .wmon img{width:clamp(30px,5.2vh,50px);height:clamp(30px,5.2vh,50px);object-fit:contain;flex:0 0 auto;}
+  .wmon .wnm{font-weight:900;font-size:clamp(12px,1.9vh,16px);letter-spacing:-.4px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .wmon .wtag{flex:0 0 auto;font-size:10.5px;font-weight:900;padding:3px 7px;border-radius:999px;background:#FFF0B8;color:#8a6100;}
+  .wmon .wtag.legend{background:#FFD9F0;color:#a1196b;}
+  .wmon .wspacer{flex:1 1 0;}
+  .wmon .pips{display:flex;gap:3px;}
+  .wmon .pip{width:11px;height:11px;border-radius:50%;background:#e7ecf5;box-shadow:inset 0 0 0 2px #d5dcea;}
+  .wmon .pip.on{background:var(--good);box-shadow:inset 0 0 0 2px #1d8a55;}
+  .wcard{
+    flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:clamp(4px,.9vh,9px);
+    background:#fff;border-radius:var(--radius);padding:clamp(8px,1.4vh,14px) clamp(8px,1.5vw,14px);
+    box-shadow:var(--shadow);border:4px solid #fff;overflow:hidden;
+  }
+  .wjchip{
+    flex:0 0 auto;font-weight:900;font-size:clamp(13px,2vh,17px);letter-spacing:-.2px;
+    background:var(--accent-soft);color:var(--accent-deep);border-radius:999px;padding:4px 12px;white-space:nowrap;
+  }
+  .wpadwrap{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;}
+  #wpad{
+    position:relative;border-radius:22px;background:#FBFDFF;border:3px dashed #CFE0F5;
+    overflow:hidden;touch-action:none;box-shadow:inset 0 0 0 1px rgba(207,224,245,.5);
+  }
+  #wCanvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;}
+  .wbar{flex:0 0 auto;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;}
+  .wbtn{
+    display:inline-flex;align-items:center;gap:5px;border-radius:999px;
+    padding:clamp(7px,1.3vh,11px) clamp(10px,2.2vw,16px);
+    font-weight:900;font-size:clamp(12px,1.9vh,15px);letter-spacing:-.3px;
+    background:#F2F5FB;color:#4b5570;box-shadow:0 2px 0 rgba(43,43,58,.08);
+    transition:transform .1s,background .12s;
+  }
+  .wbtn:active{transform:scale(.96);}
+  .wbtn.on{background:var(--accent);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.16);}
+  .wbtn.warm{background:#FFF3C4;color:#8a6100;}
+  .whint{flex:0 0 auto;text-align:center;font-size:clamp(10px,1.6vh,13px);font-weight:800;color:var(--muted);line-height:1.3;word-break:keep-all;}
+  /* 태블릿·가로 화면: 쓰기판 + 오른쪽 조작부 */
+  @media (min-aspect-ratio: 1/1) and (min-width:760px){
+    .writelayout{max-width:1080px;}
+    .wcard{
+      display:grid;grid-template-columns:minmax(0,1fr) minmax(232px,29%);
+      grid-template-rows:auto minmax(0,1fr) auto;
+      grid-template-areas:"pad head" "pad bar" "pad hint";column-gap:16px;
+    }
+    .wcard > .qhead{grid-area:head;flex-wrap:wrap;row-gap:5px;}
+    .wcard > .wpadwrap{grid-area:pad;min-height:0;}
+    .wcard > .wbar{grid-area:bar;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;}
+    .wcard > .wbar .wbtn{justify-content:center;width:100%;padding:14px 12px;}
+    .wcard > .whint{grid-area:hint;align-self:end;text-align:left;}
+  }
+
   .toast{
     position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);
     background:#2b2b3a;color:#fff;font-weight:800;font-size:14px;padding:11px 18px;border-radius:999px;
@@ -435,11 +504,11 @@
     .kidcard .kage{font-size:11px;}
     .kidcard .kstat{font-size:11px;padding:4px 9px;}
     .home-note{font-size:10.5px;}
-    .modegrid{grid-template-columns:minmax(0,1fr);gap:9px;}
-    .modebtn{padding:13px 16px;}
-    .modebtn .memo{font-size:32px;}
-    .modebtn .mtxt b{font-size:19px;}
-    .modebtn .mtxt small{font-size:12px;}
+    .modegrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+    .modebtn{padding:10px 10px;gap:7px;}
+    .modebtn .memo{font-size:26px;}
+    .modebtn .mtxt b{font-size:15.5px;}
+    .modebtn .mtxt small{font-size:11px;}
     .setrow{flex-wrap:wrap;}
     .setrow .chips{justify-content:flex-start;}
     .dexgrid{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));}
@@ -530,10 +599,39 @@
             <span class="badge" id="qBadge">한글</span>
             <span class="qnum" id="qNum">1번 문제</span>
             <span class="spacer"></span>
-            <button class="speakbtn" id="btnSpeak" aria-label="문제 다시 듣기">🔊</button>
+            <button class="speakbtn" id="btnSpeak" aria-label="문제 다시 듣기"><span class="spkemo">🔊</span><span class="spktxt">문제 듣기</span></button>
           </div>
           <div class="qbody" id="qBody"></div>
           <div class="opts" id="opts"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WRITE (골드 전용 · 한글 획순) -->
+    <section id="scrWrite" class="screen" hidden>
+      <div class="writelayout">
+        <div class="wmon">
+          <img id="wMonImg" alt="" decoding="async">
+          <span class="wnm" id="wMonName">야생 포켓몬</span>
+          <span class="wtag" id="wMonTag" hidden></span>
+          <span class="wspacer"></span>
+          <span class="pips" id="wPips" aria-label="글자 진행"></span>
+        </div>
+        <div class="wcard">
+          <div class="qhead">
+            <span class="badge" id="wBadge">✍️ 한글 쓰기</span>
+            <span class="qnum" id="wNum">1번째 글자</span>
+            <span class="spacer"></span>
+            <span class="wjchip" id="wJamoChip">ㄱ 기역</span>
+          </div>
+          <div class="wpadwrap"><div id="wpad"><canvas id="wCanvas"></canvas></div></div>
+          <div class="wbar">
+            <button type="button" class="wbtn" id="btnWdemo">👀 시범 보기</button>
+            <button type="button" class="wbtn" id="btnWclear">🧽 다시 쓰기</button>
+            <button type="button" class="wbtn" id="btnWsay">🔊 글자 듣기</button>
+            <button type="button" class="wbtn warm" id="btnWskip" hidden>이 획 다음에 ▶</button>
+          </div>
+          <div class="whint" id="wHint">①번 동그라미에서 시작해 화살표 쪽으로 그어 보세요!</div>
         </div>
       </div>
     </section>
@@ -579,7 +677,7 @@
 
     <div class="setrow">
       <div class="stxt"><b>소리·읽어주기</b><small>문제를 읽어주고 효과음도 냅니다</small></div>
-      <div class="chips"><button class="chip" id="chipSound">켜짐</button></div>
+      <div class="chips"><button class="chip" id="chipSound">켜짐</button><button class="chip" id="chipVoiceTest">🔊 테스트</button></div>
     </div>
 
     <div class="setrow">
@@ -871,6 +969,7 @@ const D_OBJSHAPE = [
 const MODES = {
   gold: [
     { key:'hangul', emo:'📖', name:'한글', sub:'그림 보고 낱말 맞히기', tag:'한글' },
+    { key:'write',  emo:'✍️', name:'한글 쓰기', sub:'획순 따라 또박또박', tag:'쓰기' },
     { key:'math',   emo:'🔢', name:'수학', sub:'덧셈·뺄셈·크기 비교', tag:'수학' },
     { key:'english',emo:'🔤', name:'영어', sub:'알파벳과 영단어', tag:'영어' },
     { key:'topic',  emo:'🌍', name:'상식·동물', sub:'동물·계절·탈것·안전', tag:'상식' },
@@ -887,7 +986,7 @@ const MODES = {
 };
 
 const KIDS = {
-  gold:    { id:'gold',    name:'골드',   age:'6세', emo:'⚡', desc:'한글·수학·영어·상식' },
+  gold:    { id:'gold',    name:'골드',   age:'6세', emo:'⚡', desc:'한글·쓰기·수학·영어·상식' },
   diamond: { id:'diamond', name:'다이아', age:'3세', emo:'💎', desc:'그림으로 쏙쏙' }
 };
 </script>
@@ -1032,25 +1131,99 @@ const KIDS = {
     }
     return exact || loose;
   }
-  var speakToken = 0;
-  function speakSeq(items){
-    if(!S.settings.sound || !hasSpeech) return;
+  /* ---- 말하기(음성) ----
+     안드로이드 크롬(synth.cancel 직후 speak 누락, 발화 객체 GC, voice 강제 지정 실패) 대비
+     - 필요할 때만 cancel() 하고, cancel 뒤에는 짧은 틈을 두고 speak()
+     - 발화 객체를 붙들어 둔다(speakKeep)
+     - 안드로이드에서는 u.voice 를 지정하지 않고 u.lang 만 쓴다
+     - 발화가 시작되지 않으면 한 번만 자동 재시도                                            ---- */
+  var isAndroid = /Android/i.test((typeof navigator !== 'undefined' && navigator.userAgent) || '');
+  var speakToken = 0, speakTimer = 0, speakWatch = 0;
+  var speakKeep = [];
+  var speakStarted = false;
+  var speechPrimed = false;
+
+  function primeSpeech(){
+    if(speechPrimed || !hasSpeech) return;
+    speechPrimed = true;
     try{
       var synth = window.speechSynthesis;
-      var token = ++speakToken;
-      if(synth.speaking || synth.pending){ synth.cancel(); }
+      loadVoices();
       if(synth.paused){ try{ synth.resume(); }catch(e){} }
-      items.forEach(function(it){
-        if(token !== speakToken || !it || !it.t) return;
-        var u = new SpeechSynthesisUtterance(String(it.t));
-        var lang = it.lang || 'ko-KR', base = lang.slice(0,2);
-        u.lang = lang; u.rate = it.rate || (base === 'ko' ? 0.9 : 0.82); u.pitch = it.pitch || 1.12;
-        var v = findVoice(lang); if(v) u.voice = v;
-        synth.speak(u);
-      });
     }catch(e){}
   }
-  function speakQuestion(){
+  function voiceFor(lang){
+    if(isAndroid) return null;
+    try{
+      var v = findVoice(lang);
+      if(!v) return null;
+      var want = String(lang || 'ko-KR').toLowerCase().slice(0,2);
+      var have = String(v.lang || '').toLowerCase().slice(0,2);
+      return (want === have) ? v : null;
+    }catch(e){ return null; }
+  }
+  function makeUtt(text, lang, rate){
+    var u = new SpeechSynthesisUtterance(String(text));
+    u.lang = lang || 'ko-KR';
+    var base = u.lang.slice(0,2);
+    u.rate = rate || (base === 'ko' ? 0.9 : 0.82);
+    u.pitch = 1.1;
+    var v = voiceFor(u.lang);
+    if(v){ try{ u.voice = v; }catch(e){} }
+    return u;
+  }
+  function speakSeq(items, opts){
+    opts = opts || {};
+    if(!hasSpeech || !S.settings.sound) return;
+    var synth;
+    try{ synth = window.speechSynthesis; }catch(e){ return; }
+    if(!synth) return;
+    var list = (items || []).filter(function(it){ return it && it.t; });
+    if(!list.length) return;
+    loadVoices();
+    var token = ++speakToken;
+    clearTimeout(speakTimer); clearTimeout(speakWatch);
+    speakStarted = false;
+    var retried = false;
+
+    function attempts(){
+      if(token !== speakToken) return;
+      try{ if(synth.paused){ synth.resume(); } }catch(e){}
+      for(var i=0;i<list.length;i++){
+        var it = list[i], u;
+        try{ u = makeUtt(it.t, it.lang, it.rate); }catch(e){ continue; }
+        try{
+          u.onstart = function(){ if(token === speakToken) speakStarted = true; };
+          u.onerror = function(){};
+        }catch(e){}
+        try{ speakKeep.push(u); }catch(e){}
+        if(speakKeep.length > 16) speakKeep.splice(0, speakKeep.length - 16);
+        try{ synth.speak(u); }catch(e){}
+      }
+      clearTimeout(speakWatch);
+      speakWatch = setTimeout(function(){
+        if(token !== speakToken || speakStarted || retried) return;
+        retried = true;
+        try{ if(synth.speaking || synth.pending){ synth.cancel(); } }catch(e){}
+        speakTimer = setTimeout(function(){
+          if(token !== speakToken) return;
+          try{ synth.resume(); }catch(e){}
+          attempts();
+        }, isAndroid ? 200 : 100);
+      }, 700);
+    }
+
+    var busy = false;
+    try{ busy = !!(synth.speaking || synth.pending); }catch(e){ busy = false; }
+    if(busy){
+      try{ synth.cancel(); }catch(e){}
+      var gap = opts.force ? (isAndroid ? 60 : 30) : (isAndroid ? 170 : 70);
+      speakTimer = setTimeout(attempts, gap);
+    }else{
+      attempts();
+    }
+  }
+  function speakQuestion(force){
     if(!S.q) return;
     var q = S.q;
     var seq = [{ t: q.say || q.prompt, lang: 'ko-KR' }];
@@ -1062,14 +1235,19 @@ const KIDS = {
         seq.push({ t: txt, lang: /^[\x20-\x7E]+$/.test(txt) ? 'en-US' : 'ko-KR' });
       });
     }
-    speakSeq(seq);
+    speakSeq(seq, { force: !!force });
   }
-  function stopSpeech(){ speakToken++; try{ if(hasSpeech) window.speechSynthesis.cancel(); }catch(e){} }
+  function stopSpeech(){
+    speakToken++;
+    clearTimeout(speakTimer); clearTimeout(speakWatch);
+    try{ if(hasSpeech) window.speechSynthesis.cancel(); }catch(e){}
+  }
 
   /* ---------------- screens ---------------- */
-  var SCREENS = ['scrHome','scrMode','scrBattle','scrLimit'];
+  var SCREENS = ['scrHome','scrMode','scrBattle','scrWrite','scrLimit'];
   function showScreen(name){
     S.screen = name;
+    if(name !== 'write' && W.demo){ stopDemo(); }
     SCREENS.forEach(function(id){ $(id).hidden = (id !== 'scr' + name.charAt(0).toUpperCase() + name.slice(1)); });
     var inBattle = name === 'battle';
     $('btnBack').hidden = (name === 'home');
@@ -1078,6 +1256,7 @@ const KIDS = {
     if(name === 'home'){ stopSpeech(); }
     refreshHeader();
     if(name === 'home'){ renderHome(); }
+    if(name === 'write'){ setTimeout(setupWriteCanvas, 20); }
   }
   function refreshHeader(){
     var kid = KIDS[S.kid] || KIDS.gold;
@@ -1131,7 +1310,7 @@ const KIDS = {
   function renderModes(){
     var kd = KIDS[S.kid];
     $('modeTitle').textContent = kd.name + ', 어떤 놀이를 할까?';
-    $('modeSub').textContent = S.kid === 'gold' ? '한글·수학·영어·상식을 골라서 놀아요!' : '그림 퀴즈로 포켓몬을 만나요!';
+    $('modeSub').textContent = S.kid === 'gold' ? '한글·쓰기·수학·영어·상식을 골라서 놀아요!' : '그림 퀴즈로 포켓몬을 만나요!';
     var box = $('modegrid');
     box.innerHTML = '';
     MODES[S.kid].forEach(function(m){
@@ -1156,13 +1335,12 @@ const KIDS = {
     S.mode = meta.key;
     S.modeMeta = meta;
     if(limitReached()){ showLimitScreen(); return; }
+    if(meta.key === 'write'){ startWriteMode(); return; }
     showScreen('battle');
     newMon();
   }
 
-  function newMon(){
-    stopSpeech();
-    if(limitReached()){ showLimitScreen(); return; }
+  function pickMonForBattle(){
     var d = dataFor(S.kid);
     var base = ROSTER.filter(function(m){ return !S.mon || m.id !== S.mon.id; });
     var rareRoll = Math.random() < 0.22;
@@ -1174,7 +1352,13 @@ const KIDS = {
       pool = uncaughtCommon.length ? uncaughtCommon : base.filter(function(m){ return !m.tag; });
     }
     if(!pool.length) pool = base;
-    S.mon = pick(pool);
+    return pick(pool);
+  }
+
+  function newMon(){
+    stopSpeech();
+    if(limitReached()){ showLimitScreen(); return; }
+    S.mon = pickMonForBattle();
     S.need = S.mon.tag ? 4 : 2;
     S.got = 0; S.strikes = 0; S.qno = 1; S.locked = false;
     renderMon();
@@ -1751,6 +1935,7 @@ const KIDS = {
     $('overlayRoot').innerHTML = '';
     S.mon = S.mon; /* keep for last-mon exclusion */
     if(limitReached()){ showLimitScreen(); return; }
+    if(S.mode === 'write'){ newWriteMon(); return; }
     newMon();
   }
 
@@ -1792,6 +1977,461 @@ const KIDS = {
       $('overlayRoot').innerHTML = '';
       newMon();
     });
+  }
+
+  /* ============================================================
+     ✍️ 한글 쓰기 (골드 전용) · 획순 따라쓰기
+     0~100 좌표계에 표준 필순 획 경로를 두고, 아이가 그은 선을 따라가며
+     6세 손가락 기준으로 넉넉하게 판정한다.
+     ============================================================ */
+  function circlePts(cx, cy, r, startDeg, dir, steps){
+    var out = [], n = steps || 56;
+    for(var i=0;i<=n;i++){
+      var a = (startDeg + dir * 360 * (i/n)) * Math.PI / 180;
+      out.push([cx + r*Math.cos(a), cy + r*Math.sin(a)]);
+    }
+    return out;
+  }
+
+  /* 표준 필순: ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ + ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ */
+  const JAMO_WRITE = [
+    { ch:'ㄱ', name:'기역', sound:'그', strokes:[ [[24,26],[76,26],[72,80]] ] },
+    { ch:'ㄴ', name:'니은', sound:'느', strokes:[ [[28,22],[28,76],[78,76]] ] },
+    { ch:'ㄷ', name:'디귿', sound:'드', strokes:[
+        [[24,26],[76,26]], [[76,26],[76,76],[24,76]] ] },
+    { ch:'ㄹ', name:'리을', sound:'르', strokes:[
+        [[24,26],[76,26],[76,52]], [[76,52],[28,52]], [[28,52],[28,78],[78,78]] ] },
+    { ch:'ㅁ', name:'미음', sound:'므', strokes:[
+        [[26,24],[26,76]], [[26,24],[76,24],[76,76]], [[26,76],[76,76]] ] },
+    { ch:'ㅂ', name:'비읍', sound:'브', strokes:[
+        [[28,24],[28,72]], [[74,24],[74,72]], [[28,50],[74,50]], [[28,78],[76,78]] ] },
+    { ch:'ㅅ', name:'시옷', sound:'스', strokes:[
+        [[50,24],[22,80]], [[56,30],[84,80]] ] },
+    { ch:'ㅇ', name:'이응', sound:'응', strokes:[
+        circlePts(52,52,28,-90,-1,60) ] },
+    { ch:'ㅈ', name:'지읒', sound:'즈', strokes:[
+        [[22,26],[78,26]], [[50,32],[22,80]], [[56,38],[82,80]] ] },
+    { ch:'ㅊ', name:'치읓', sound:'츠', strokes:[
+        [[54,8],[54,17]], [[22,28],[78,28]], [[50,34],[22,80]], [[56,40],[82,80]] ] },
+    { ch:'ㅋ', name:'키읔', sound:'크', strokes:[
+        [[24,22],[76,22],[72,78]], [[40,52],[76,52]] ] },
+    { ch:'ㅌ', name:'티읕', sound:'트', strokes:[
+        [[24,22],[76,22]], [[24,50],[70,50]], [[76,22],[76,78],[24,78]] ] },
+    { ch:'ㅍ', name:'피읖', sound:'프', strokes:[
+        [[20,24],[80,24]], [[34,24],[34,78]], [[66,24],[66,78]], [[20,78],[80,78]] ] },
+    { ch:'ㅎ', name:'히읗', sound:'흐', strokes:[
+        [[54,8],[54,17]], [[24,30],[78,30]], circlePts(51,62,19,-90,-1,48) ] },
+    { ch:'ㅏ', name:'아', sound:'', strokes:[ [[44,14],[44,86]], [[44,50],[78,50]] ] },
+    { ch:'ㅑ', name:'야', sound:'', strokes:[ [[38,14],[38,86]], [[38,40],[72,40]], [[38,62],[72,62]] ] },
+    { ch:'ㅓ', name:'어', sound:'', strokes:[ [[38,42],[70,42]], [[56,14],[56,86]] ] },
+    { ch:'ㅕ', name:'여', sound:'', strokes:[ [[36,32],[70,32]], [[36,56],[70,56]], [[56,14],[56,86]] ] },
+    { ch:'ㅗ', name:'오', sound:'', strokes:[ [[56,10],[56,60]], [[18,60],[88,60]] ] },
+    { ch:'ㅛ', name:'요', sound:'', strokes:[ [[38,10],[38,58]], [[66,10],[66,58]], [[18,60],[88,60]] ] },
+    { ch:'ㅜ', name:'우', sound:'', strokes:[ [[18,40],[88,40]], [[54,40],[54,88]] ] },
+    { ch:'ㅠ', name:'유', sound:'', strokes:[ [[18,38],[88,38]], [[38,38],[38,86]], [[66,38],[66,86]] ] },
+    { ch:'ㅡ', name:'으', sound:'', strokes:[ [[16,54],[86,54]] ] },
+    { ch:'ㅣ', name:'이', sound:'', strokes:[ [[52,10],[52,88]] ] }
+  ];
+
+  function resampleStroke(pts, step){
+    var out = [[pts[0][0], pts[0][1]]];
+    for(var i=1;i<pts.length;i++){
+      var a = out[out.length-1];
+      var bx = pts[i][0], by = pts[i][1];
+      var dx = bx - a[0], dy = by - a[1];
+      var d = Math.sqrt(dx*dx + dy*dy);
+      if(d < 1e-6) continue;
+      var n = Math.max(1, Math.round(d / step));
+      for(var k=1;k<=n;k++) out.push([a[0] + dx*k/n, a[1] + dy*k/n]);
+    }
+    return out;
+  }
+  (function prepJamo(){
+    for(var i=0;i<JAMO_WRITE.length;i++){
+      var jm = JAMO_WRITE[i], rst = [];
+      for(var s=0;s<jm.strokes.length;s++){
+        var pts = resampleStroke(jm.strokes[s], 2.2);
+        rst.push({ pts: pts, n: pts.length, start: pts[0], end: pts[pts.length-1] });
+      }
+      /* 자모마다 크기를 비슷하게: 내용 상자를 가운데 정렬해 78 유닛에 맞춘다 */
+      var minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
+      for(var a=0;a<rst.length;a++){
+        for(var b=0;b<rst[a].pts.length;b++){
+          var p = rst[a].pts[b];
+          if(p[0] < minx) minx = p[0];
+          if(p[0] > maxx) maxx = p[0];
+          if(p[1] < miny) miny = p[1];
+          if(p[1] > maxy) maxy = p[1];
+        }
+      }
+      var bw = Math.max(0.5, maxx - minx), bh = Math.max(0.5, maxy - miny);
+      var sc = Math.min(78 / bw, 78 / bh);
+      var cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
+      for(var a2=0;a2<rst.length;a2++){
+        var ps = rst[a2].pts;
+        for(var b2=0;b2<ps.length;b2++){
+          ps[b2] = [ 50 + (ps[b2][0] - cx) * sc, 50 + (ps[b2][1] - cy) * sc ];
+        }
+        rst[a2].start = ps[0];
+        rst[a2].end = ps[ps.length-1];
+      }
+      jm.rst = rst;
+    }
+  })();
+
+  var W = {
+    on:false, mon:null, jamo:null, si:0, sess:[], pool:[], idx:0,
+    w:0, h:0, box:0, ox:0, oy:0, dpr:1, ctx:null,
+    ink:[], doneInk:[], drawing:false, tracked:false, maxIdx:0, attempts:0,
+    done:false, raf:0, demo:null, advTimer:0, drawQueued:false
+  };
+
+  function wx(x){ return W.ox + (x/100) * W.box; }
+  function wy(y){ return W.oy + (y/100) * W.box; }
+  function d2(a, b){ var dx=a[0]-b[0], dy=a[1]-b[1]; return Math.sqrt(dx*dx + dy*dy); }
+  function strokeMark(i){ return ['①','②','③','④','⑤'][i] || String(i+1); }
+  function setHint(t){ var el = $('wHint'); if(el) el.textContent = t; }
+  function strokeHint(){
+    if(!W.jamo || W.done) return '';
+    return strokeMark(W.si) + '번 동그라미에서 시작해서 화살표 쪽으로! ( ' + (W.si+1) + ' / ' + W.jamo.rst.length + '획 )';
+  }
+
+  function setupWriteCanvas(){
+    var wrap = document.querySelector('.wpadwrap'), pad = $('wpad'), cv = $('wCanvas');
+    if(!wrap || !pad || !cv) return;
+    if($('scrWrite').hidden) return;
+    var r = wrap.getBoundingClientRect();
+    if(!r.width || !r.height){
+      setTimeout(function(){ if(S.screen === 'write' && !$('scrWrite').hidden) setupWriteCanvas(); }, 60);
+      return;
+    }
+    var side = Math.max(140, Math.floor(Math.min(r.width, r.height) - 2));
+    pad.style.width = side + 'px';
+    pad.style.height = side + 'px';
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    cv.width = Math.floor(side * dpr);
+    cv.height = Math.floor(side * dpr);
+    cv.style.width = side + 'px';
+    cv.style.height = side + 'px';
+    W.w = side; W.h = side; W.dpr = dpr;
+    W.box = side * 0.94;
+    W.ox = (side - W.box) / 2;
+    W.oy = (side - W.box) / 2;
+    W.ctx = cv.getContext('2d');
+    drawW();
+  }
+
+  function wLine(ctx, pts, width, color, dash){
+    if(!pts || pts.length < 2) return;
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.lineWidth = width; ctx.strokeStyle = color;
+    ctx.setLineDash(dash || []);
+    ctx.beginPath();
+    ctx.moveTo(wx(pts[0][0]), wy(pts[0][1]));
+    for(var i=1;i<pts.length;i++) ctx.lineTo(wx(pts[i][0]), wy(pts[i][1]));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawStartMark(ctx, st, idx){
+    var s = st.pts[0], p2 = st.pts[Math.min(3, st.n-1)];
+    var x = wx(s[0]), y = wy(s[1]);
+    var r = Math.max(10, W.box * 0.050);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2);
+    ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.lineWidth = Math.max(2, W.box*0.012); ctx.strokeStyle = '#F5B301'; ctx.stroke();
+    ctx.fillStyle = '#8a6100';
+    ctx.font = '900 ' + Math.round(r*1.25) + 'px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(idx+1), x, y + r*0.06);
+    ctx.restore();
+
+    var dx = p2[0] - s[0], dy = p2[1] - s[1];
+    var len = Math.sqrt(dx*dx + dy*dy);
+    if(len < 0.001) return;
+    var ux = dx/len, uy = dy/len;
+    var off = r + Math.max(9, W.box*0.070);
+    var ax = x + ux*off, ay = y + uy*off;
+    var hl = Math.max(7, W.box*0.045);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(ax + ux*hl, ay + uy*hl);
+    ctx.lineTo(ax - ux*hl*0.35 - uy*hl*0.78, ay - uy*hl*0.35 + ux*hl*0.78);
+    ctx.lineTo(ax - ux*hl*0.35 + uy*hl*0.78, ay - uy*hl*0.35 - ux*hl*0.78);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(245,179,1,.95)';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawW(){
+    var ctx = W.ctx;
+    if(!ctx) return;
+    var jm = W.jamo;
+    ctx.setTransform(W.dpr, 0, 0, W.dpr, 0, 0);
+    ctx.clearRect(0, 0, W.w, W.h);
+    if(!jm || !jm.rst) return;
+    var gw = Math.max(14, Math.min(46, W.box * 0.112));
+    var iw = Math.max(8, Math.min(30, W.box * 0.068));
+
+    for(var i=0;i<jm.rst.length;i++) wLine(ctx, jm.rst[i].pts, gw, 'rgba(120,140,175,.13)');
+    for(var d=0; d<W.si && d<jm.rst.length; d++) wLine(ctx, jm.rst[d].pts, gw * 0.94, 'rgba(47,168,106,.24)');
+
+    if(!W.done && !W.demo && jm.rst[W.si]){
+      var cur = jm.rst[W.si];
+      wLine(ctx, cur.pts, Math.max(3.5, W.box*0.030), 'rgba(245,179,1,.95)', [W.box*0.016, W.box*0.022]);
+      drawStartMark(ctx, cur, W.si);
+    }
+
+    for(var c=0;c<W.doneInk.length;c++) wLine(ctx, W.doneInk[c], iw, 'rgba(59,143,214,.72)');
+    for(var k=0;k<W.ink.length;k++) wLine(ctx, W.ink[k], iw, 'rgba(59,143,214,.95)');
+
+    if(W.demo){
+      for(var ds=0; ds<W.demo.si && ds<jm.rst.length; ds++) wLine(ctx, jm.rst[ds].pts, iw, 'rgba(224,69,58,.32)');
+      if(jm.rst[W.demo.si]){
+        var st = jm.rst[W.demo.si];
+        var upto = Math.max(2, Math.ceil(st.n * Math.max(0.001, W.demo.prog)));
+        var seg = st.pts.slice(0, Math.min(st.n, upto));
+        wLine(ctx, seg, iw, 'rgba(224,69,58,.92)');
+        var tip = seg[seg.length-1];
+        ctx.save();
+        ctx.beginPath(); ctx.arc(wx(tip[0]), wy(tip[1]), Math.max(5, W.box*0.032), 0, Math.PI*2);
+        ctx.fillStyle = '#E0453A'; ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+
+  function wPt(e){
+    var cv = $('wCanvas');
+    var r = cv.getBoundingClientRect();
+    var p = (e.touches && e.touches[0]) ? e.touches[0] : e;
+    var cx = (p.clientX - r.left) * (W.w / Math.max(1, r.width));
+    var cy = (p.clientY - r.top) * (W.h / Math.max(1, r.height));
+    return [ (cx - W.ox) / Math.max(1, W.box) * 100, (cy - W.oy) / Math.max(1, W.box) * 100 ];
+  }
+
+  function scheduleDraw(){
+    if(W.drawQueued) return;
+    W.drawQueued = true;
+    var run = function(){ W.drawQueued = false; drawW(); };
+    if(window.requestAnimationFrame) requestAnimationFrame(run);
+    else setTimeout(run, 16);
+  }
+
+  function wDown(e){
+    if(W.demo) stopDemo();
+    if(!W.jamo || W.done) return;
+    e.preventDefault();
+    var p = wPt(e);
+    W.drawing = true;
+    W.tracked = false;
+    W.ink.push([p]);
+    var cur = W.jamo.rst[W.si];
+    if(cur && d2(p, cur.start) <= 30){
+      W.tracked = true;
+      W.maxIdx = 0;
+    }
+    if(!W.tracked) setHint('①번 동그라미 안에서 시작해 볼까요?');
+    scheduleDraw();
+  }
+
+  function wMove(e){
+    if(!W.drawing || !W.jamo || W.done) return;
+    e.preventDefault();
+    var p = wPt(e);
+    var arr = W.ink[W.ink.length-1];
+    if(!arr) return;
+    if(d2(p, arr[arr.length-1]) < 0.6) return;
+    arr.push(p);
+    var cur = W.jamo.rst[W.si];
+    if(W.tracked && cur){
+      var lo = Math.max(0, W.maxIdx - 4), hi = Math.min(cur.n - 1, W.maxIdx + 26);
+      var bestD = 1e9, bestI = W.maxIdx;
+      for(var i=lo;i<=hi;i++){
+        var dd = d2(p, cur.pts[i]);
+        if(dd < bestD){ bestD = dd; bestI = i; }
+      }
+      if(bestD <= 17 && bestI > W.maxIdx) W.maxIdx = bestI;
+      var prog = cur.n > 1 ? W.maxIdx / (cur.n - 1) : 1;
+      var nearEnd = d2(p, cur.end) <= 20;
+      if(prog >= 0.93 || (prog >= 0.55 && nearEnd)){
+        completeStroke();
+        return;
+      }
+    }
+    scheduleDraw();
+  }
+
+  function wUp(e){
+    if(!W.drawing) return;
+    W.drawing = false;
+    if(!W.jamo || W.done) return;
+    W.attempts++;
+    if(!W.tracked) setHint('①번 동그라미 안에서 시작해 봐!');
+    else setHint(strokeMark(W.si) + '번 획을 끝까지 따라가 볼까?');
+    if(W.attempts >= 3){
+      $('btnWskip').hidden = false;
+      setHint('힘들면 ’이 획 다음에 ▶’를 눌러도 돼!');
+    }
+    scheduleDraw();
+  }
+
+  function clearWrite(){
+    if(!W.jamo || W.done) return;
+    if(W.demo) stopDemo();
+    W.ink = []; W.doneInk = [];
+    W.maxIdx = 0; W.attempts = 0; W.drawing = false; W.tracked = false;
+    $('btnWskip').hidden = true;
+    setHint(strokeHint());
+    drawW();
+  }
+
+  function completeStroke(){
+    if(!W.jamo || W.done) return;
+    for(var i=0;i<W.ink.length;i++) W.doneInk.push(W.ink[i]);
+    W.ink = [];
+    W.si++;
+    W.maxIdx = 0; W.attempts = 0; W.tracked = false; W.drawing = false;
+    $('btnWskip').hidden = true;
+    sfx.tap();
+    if(W.si >= W.jamo.rst.length){ jamoDone(); return; }
+    setHint(strokeHint());
+    drawW();
+  }
+
+  function jamoDone(){
+    W.done = true;
+    W.drawing = false;
+    W.ink = [];
+    drawW();
+    sfx.correct();
+    confettiBurst();
+    toast(W.jamo.name + ' 완성! 🎉', 1300);
+    speakSeq([{ t: W.jamo.name + ' 잘했어!', lang:'ko-KR' }]);
+    S.got++;
+    renderWritePips();
+    clearTimeout(W.advTimer);
+    W.advTimer = setTimeout(function(){
+      if(S.screen !== 'write') return;
+      if(S.got >= S.need){ catchPhase(); return; }
+      nextJamo();
+    }, 1250);
+  }
+
+  function nextJamo(){
+    if(!W.pool || !W.pool.length){ W.pool = shuffle(JAMO_WRITE); W.idx = 0; }
+    W.idx++;
+    if(W.idx >= W.pool.length){ W.pool = shuffle(JAMO_WRITE); W.idx = 0; }
+    loadJamo(W.pool[W.idx], S.got + 1);
+  }
+
+  function loadJamo(jm, num){
+    if(!jm) return;
+    W.jamo = jm;
+    W.si = 0; W.maxIdx = 0; W.attempts = 0; W.done = false;
+    W.ink = []; W.doneInk = []; W.drawing = false; W.tracked = false;
+    clearTimeout(W.advTimer);
+    if(W.raf){ cancelAnimationFrame(W.raf); W.raf = 0; }
+    W.demo = null;
+    if($('btnWdemo')){ $('btnWdemo').classList.remove('on'); $('btnWdemo').textContent = '👀 시범 보기'; }
+    $('btnWskip').hidden = true;
+    $('wJamoChip').textContent = jm.ch + ' ' + jm.name;
+    $('wNum').textContent = (num || (S.got + 1)) + '번째 글자';
+    setHint(strokeHint());
+    setupWriteCanvas();
+    sayJamo(false);
+  }
+
+  function sayJamo(force){
+    if(!W.jamo) return;
+    var seq = [];
+    if(W.jamo.name) seq.push({ t: W.jamo.name, lang: 'ko-KR' });
+    if(W.jamo.sound) seq.push({ t: W.jamo.sound, lang: 'ko-KR' });
+    if(force) seq.push({ t: '한 번 따라 써 볼까요?', lang: 'ko-KR' });
+    speakSeq(seq, { force: !!force });
+  }
+
+  function runDemo(){
+    if(!W.jamo || W.done) return;
+    if(W.demo){ stopDemo(); return; }
+    if(W.raf){ cancelAnimationFrame(W.raf); W.raf = 0; }
+    var strokes = W.jamo.rst;
+    var si = 0, t0 = 0, dur = 0;
+    W.demo = { si: 0, prog: 0 };
+    W.ink = []; W.doneInk = []; W.drawing = false; W.tracked = false;
+    $('btnWdemo').classList.add('on');
+    $('btnWdemo').textContent = '⏹ 그만 보기';
+    function durOf(i){ return Math.max(430, Math.min(1100, strokes[i].n * 12)); }
+    function frame(now){
+      if(!W.demo) return;
+      if(!t0){ t0 = now; dur = durOf(si); }
+      var el = now - t0;
+      if(el >= dur + 170){
+        si++;
+        if(si >= strokes.length){ stopDemo(); return; }
+        t0 = now; dur = durOf(si); el = 0;
+      }
+      W.demo.si = si;
+      W.demo.prog = Math.min(1, el / dur);
+      drawW();
+      W.raf = requestAnimationFrame(frame);
+    }
+    drawW();
+    W.raf = requestAnimationFrame(frame);
+  }
+  function stopDemo(){
+    W.demo = null;
+    if(W.raf){ cancelAnimationFrame(W.raf); W.raf = 0; }
+    var b = $('btnWdemo');
+    if(b){ b.classList.remove('on'); b.textContent = '👀 시범 보기'; }
+    drawW();
+  }
+
+  function renderWritePips(){
+    var box = $('wPips');
+    if(!box) return;
+    box.innerHTML = '';
+    for(var i=0;i<S.need;i++){
+      var s = document.createElement('span');
+      s.className = 'pip' + (i < S.got ? ' on' : '');
+      box.appendChild(s);
+    }
+  }
+  function renderWriteMon(){
+    var m = S.mon;
+    if(!m) return;
+    var img = $('wMonImg');
+    img.alt = m.ko;
+    img.style.visibility = 'visible';
+    img.onerror = function(){ img.style.visibility = 'hidden'; };
+    img.onload = function(){ img.style.visibility = 'visible'; };
+    img.src = ART_URL + m.id + '.png';
+    $('wMonName').textContent = '야생 ' + m.ko;
+    var tg = $('wMonTag');
+    if(m.tag === 'L'){ tg.hidden = false; tg.className = 'wtag legend'; tg.textContent = '전설'; }
+    else if(m.tag === 'R'){ tg.hidden = false; tg.className = 'wtag'; tg.textContent = '희귀'; }
+    else { tg.hidden = true; }
+    $('wBadge').textContent = '✍️ 한글 쓰기';
+    renderWritePips();
+  }
+  function startWriteMode(){
+    S.mode = 'write';
+    showScreen('write');
+    newWriteMon();
+  }
+  function newWriteMon(){
+    stopSpeech();
+    if(limitReached()){ showLimitScreen(); return; }
+    S.mon = pickMonForBattle();
+    S.need = S.mon.tag ? 4 : 2;
+    S.got = 0; S.qno = 1; S.locked = false;
+    renderWriteMon();
+    W.pool = shuffle(JAMO_WRITE);
+    W.idx = 0;
+    loadJamo(W.pool[0], 1);
   }
 
   /* --------- limit --------- */
@@ -2124,14 +2764,14 @@ const KIDS = {
     $('btnBack').addEventListener('click', function(){
       sfx.tap(); stopSpeech();
       $('overlayRoot').innerHTML = '';
-      if(S.screen === 'battle'){ showScreen('mode'); }
+      if(S.screen === 'battle' || S.screen === 'write'){ showScreen('mode'); }
       else { showScreen('home'); }
     });
 
     $('btnSound').addEventListener('click', function(){
       S.settings.sound = !S.settings.sound;
       saveSettings(); refreshHeader();
-      if(S.settings.sound){ ac(); sfx.tap(); if(S.q && S.screen === 'battle') speakQuestion(); }
+      if(S.settings.sound){ ac(); sfx.tap(); if(S.q && S.screen === 'battle') speakQuestion(true); }
       else stopSpeech();
     });
 
@@ -2148,9 +2788,39 @@ const KIDS = {
     $('btnLimitDex').addEventListener('click', function(){ openDex(); });
     $('btnLimitHome').addEventListener('click', function(){ showScreen('home'); });
 
-    $('btnSpeak').addEventListener('click', function(){ speakQuestion(); });
+    $('btnSpeak').addEventListener('click', function(){
+      primeSpeech();
+      sfx.tap();
+      speakQuestion(true);   /* 직접 누른 경우는 즉시 시도 */
+    });
 
-    document.addEventListener('pointerdown', function(){ ac(); }, { once:true });
+    if($('chipVoiceTest')){
+      $('chipVoiceTest').addEventListener('click', function(){
+        primeSpeech();
+        if(!S.settings.sound){ S.settings.sound = true; saveSettings(); renderSettings(); refreshHeader(); }
+        speakSeq([{ t:'소리가 잘 들려요!', lang:'ko-KR' }], { force:true });
+        setTimeout(function(){
+          if(!speakStarted) toast('소리가 안 나오면 기기 TTS·미디어 음량을 확인해 주세요', 2600);
+        }, 1700);
+      });
+    }
+
+    /* 한글 쓰기 캔버스 */
+    var wcv = $('wCanvas');
+    if(wcv){
+      wcv.addEventListener('pointerdown', wDown, { passive:false });
+      wcv.addEventListener('pointermove', wMove, { passive:false });
+      wcv.addEventListener('pointerup', wUp);
+      wcv.addEventListener('pointercancel', wUp);
+      wcv.addEventListener('pointerleave', function(e){ if(W.drawing) wUp(e); });
+      wcv.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    }
+    $('btnWdemo').addEventListener('click', function(){ sfx.tap(); runDemo(); });
+    $('btnWclear').addEventListener('click', function(){ sfx.tap(); clearWrite(); });
+    $('btnWsay').addEventListener('click', function(){ primeSpeech(); sfx.tap(); sayJamo(true); });
+    $('btnWskip').addEventListener('click', function(){ sfx.tap(); completeStroke(); });
+
+    document.addEventListener('pointerdown', function(){ ac(); primeSpeech(); }, { once:true });
 
     window.addEventListener('keydown', function(e){
       if(e.key === 'Escape'){
@@ -2167,6 +2837,7 @@ const KIDS = {
 
     window.addEventListener('resize', function(){
       if(!$('traceModal').hidden) setupCanvas();
+      if(S.screen === 'write') setupWriteCanvas();
     });
 
     bindTrace();
@@ -2181,7 +2852,7 @@ const KIDS = {
     if('serviceWorker' in navigator){ /* no external sw; stay fully static */ }
   }
 
-  /* test/debug hook (읽기 전용) */
+  /* test/debug hook (검증용 — 평소에는 쓰지 않음) */
   window.__PK__ = {
     get state(){
       var d = dataFor(S.kid);
@@ -2195,7 +2866,48 @@ const KIDS = {
     },
     answer: function(){ return S.q ? S.q.ansIndex : -1; },
     optTexts: function(){ return S.q ? S.q.opts.map(function(o){ return o.t; }) : []; },
-    kidData: function(k){ return dataFor(k); }
+    kidData: function(k){ return dataFor(k); },
+    jamoList: function(){
+      return JAMO_WRITE.map(function(j){
+        return { ch: j.ch, name: j.name, strokes: j.rst.length, pts: j.rst.map(function(s){ return s.n; }) };
+      });
+    },
+    jamoPath: function(ch, si){
+      var jm = null;
+      JAMO_WRITE.forEach(function(j){ if(j.ch === ch) jm = j; });
+      if(!jm) return null;
+      var st = jm.rst[si || 0];
+      return st ? st.pts : null;
+    },
+    writeState: function(){
+      if(!W.jamo) return null;
+      return { ch: W.jamo.ch, si: W.si, done: W.done, strokes: W.jamo.rst.length,
+               box: W.box, ox: W.ox, oy: W.oy, w: W.w, h: W.h, demo: !!W.demo, screen: S.screen };
+    },
+    loadJamoByCh: function(ch){
+      var jm = null;
+      JAMO_WRITE.forEach(function(j){ if(j.ch === ch) jm = j; });
+      if(!jm) return false;
+      loadJamo(jm, S.got + 1);
+      return true;
+    },
+    testQuestions: function(kid, mode, n){
+      var bad = [], okKid = S.kid, okMode = S.mode, okQ = S.q;
+      S.kid = kid; S.mode = mode;
+      for(var i=0;i<(n || 60);i++){
+        var q = null;
+        try{ q = buildQuestion(); }catch(e){ bad.push({ i:i, err:String(e) }); continue; }
+        if(!q || !q.prompt || !q.opts || q.opts.length < 3) bad.push({ i:i, why:'shape' });
+        else if(typeof q.ansIndex !== 'number' || q.ansIndex < 0 || q.ansIndex >= q.opts.length) bad.push({ i:i, why:'ansIndex' });
+        else {
+          var cnt = 0;
+          q.opts.forEach(function(o){ if(o.ok) cnt++; if(o.t == null) bad.push({ i:i, why:'emptyOpt' }); });
+          if(cnt !== 1) bad.push({ i:i, why:'okCount:' + cnt });
+        }
+      }
+      S.kid = okKid; S.mode = okMode; S.q = okQ;
+      return bad;
+    }
   };
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
