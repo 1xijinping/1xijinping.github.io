@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="포켓몬 퀴즈">
+<link rel="manifest" href="./manifest.json">
 <title>포켓몬 퀴즈 대모험 · 골드 &amp; 다이아</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.92em%22 font-size=%2292%22>⚡</text></svg>">
 <style>
@@ -544,6 +545,7 @@
     <span id="kidPill" class="kid-pill" hidden><span id="kidPillEmo">⚡</span><span id="kidPillName">골드</span></span>
     <span id="countPill" class="count-pill" hidden>🐾 <b id="countNow">0</b><span id="countMax">/15</span></span>
     <button id="btnSound" class="icon-btn round" aria-label="소리 켜기/끄기">🔊</button>
+    <button id="btnFs" class="icon-btn round" aria-label="전체화면" title="전체화면">⛶</button>
     <button id="btnDex" class="icon-btn round" aria-label="포켓몬 도감">📖</button>
     <button id="btnSet" class="icon-btn round" aria-label="엄마 설정">⚙️</button>
   </header>
@@ -2777,6 +2779,29 @@ const KIDS = {
 
     $('btnDex').addEventListener('click', function(){ sfx.tap(); openDex(); });
     $('btnSet').addEventListener('click', function(){ sfx.tap(); openSettings(); });
+
+    var elFs = $('btnFs');
+    if (elFs) {
+      function syncFs() {
+        var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        elFs.textContent = isFs ? '🗗' : '⛶';
+        elFs.setAttribute('aria-label', isFs ? '전체화면 해제' : '전체화면');
+      }
+      elFs.addEventListener('click', function(){
+        sfx.tap();
+        var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        if (!isFs) {
+          var target = document.documentElement;
+          if (target.requestFullscreen) target.requestFullscreen().catch(function(){});
+          else if (target.webkitRequestFullscreen) target.webkitRequestFullscreen();
+        } else {
+          if (document.exitFullscreen) document.exitFullscreen().catch(function(){});
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        }
+      });
+      document.addEventListener('fullscreenchange', syncFs);
+      document.addEventListener('webkitfullscreenchange', syncFs);
+    }
 
     $('dexModal').addEventListener('click', function(e){
       if(e.target === this || e.target.getAttribute('data-close') === 'dex'){ $('dexModal').hidden = true; }
