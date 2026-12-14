@@ -1,0 +1,17 @@
+{
+  "name": "포켓몬 루틴 대시보드",
+  "short_name": "루틴 대시보드",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#FFCB05",
+  "theme_color": "#FFCB05",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
