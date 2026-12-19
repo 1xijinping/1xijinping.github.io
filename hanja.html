@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="한자 대모험">
-<meta name="description" content="한국어문회 준7급 신출 한자 50자를 따라 쓰고 퀴즈로 익히는 어린이용 한자 학습 앱">
-<title>한자 대모험 · 준7급 50자</title>
+<meta name="description" content="한국어문회 8급 한자 50자와 준7급 신출 한자 50자를 따라 쓰고 퀴즈로 익히는 어린이용 한자 학습 앱">
+<title>한자 대모험 · 8급·준7급 한자 100자</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✍️</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -179,6 +179,24 @@
   .week-tab small{ font-size:12px; font-weight:700; opacity:.8; }
   .week-tab.on{ background:var(--blue); color:#fff; box-shadow: inset 0 -3px 0 rgba(0,0,0,.16); }
 
+  /* ---------- grade (급수) tabs ---------- */
+  .grade-tabs{
+    display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#fff; padding:6px;
+    border:3px solid var(--ink); border-radius:999px; box-shadow:0 4px 0 rgba(31,42,91,.16);
+    margin-bottom:14px; max-width:560px;
+  }
+  .grade-tab{
+    border-radius:999px; min-height:54px; padding:6px 6px;
+    display:flex; align-items:center; justify-content:center; white-space:nowrap;
+    font-weight:900; font-size: clamp(14.5px, 2.1vw, 19px); color:var(--ink-soft); line-height:1.15;
+    transition: background .15s, color .15s;
+  }
+  .grade-tab[data-grade="g8"].on{ background:var(--green); color:#fff; box-shadow: inset 0 -3px 0 rgba(0,0,0,.16); }
+  .grade-tab[data-grade="g7"].on{ background:var(--purple); color:#fff; box-shadow: inset 0 -3px 0 rgba(0,0,0,.16); }
+  @media (max-width: 400px){
+    .grade-tab{ font-size:14px; padding:6px 2px; letter-spacing:-.3px; }
+  }
+
   .day-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap:12px; margin-bottom:22px; }
   @media (max-width: 480px){ .day-grid{ grid-template-columns: 1fr 1fr; gap:10px; } }
   .day-card{
@@ -272,7 +290,7 @@
   .big-hanja{ font-family: var(--hanja-font); font-weight:800; font-size: clamp(120px, 17vmin, 190px); line-height:1; color:var(--ink); }
   .stroke-badge{
     position:absolute; top:10px; right:10px; background:#fff; border:2.5px solid var(--ink);
-    border-radius:999px; padding:3px 11px; font-weight:900; font-size:14px;
+    border-radius:999px; padding:3px 10px; font-weight:900; font-size:13.5px; white-space:nowrap;
   }
   .hun-eum{ text-align:center; line-height:1.15; }
   .he-line{ display:flex; align-items:baseline; justify-content:center; gap:12px; font-weight:900; flex-wrap:wrap; }
@@ -540,6 +558,10 @@
   <main class="wrap">
     <!-- ================= HOME ================= -->
     <section id="scrHome" class="screen on" aria-label="홈">
+      <div class="grade-tabs" id="gradeTabs" role="tablist" aria-label="급수 선택">
+        <button class="grade-tab" type="button" data-grade="g8" role="tab" aria-selected="false">8급 복습 (50자)</button>
+        <button class="grade-tab on" type="button" data-grade="g7" role="tab" aria-selected="true">준7급 도전 (50자)</button>
+      </div>
       <div class="hero" id="heroCard">
         <span class="hero-badge" id="heroBadge">🎯 오늘의 미션</span>
         <div class="hero-row">
@@ -638,7 +660,7 @@
     <!-- ================= DEX ================= -->
     <section id="scrDex" class="screen" aria-label="한자 도감">
       <div class="dex-head">
-        <h2>📖 한자 도감</h2>
+        <h2>📖 <span id="dexGradeName">준7급</span> 한자 도감</h2>
         <span class="dex-progress" id="dexProgress">배운 한자 ⭐ 0 / 50</span>
       </div>
       <div id="dexBody"></div>
@@ -662,89 +684,177 @@
   'use strict';
 
   /* =========================================================
-     1. 커리큘럼 데이터 (한국어문회 준7급 신출 50자 · 10일 × 5자)
+     1. 커리큘럼 데이터
+        - 8급: 한국어문회 8급 배정한자 50자 (10일 × 5자)
+        - 준7급: 한국어문회 준7급 신출 50자 (10일 × 5자)
      ========================================================= */
-  var CURRICULUM = [
+  var CURRICULUM_G8 = [
     { day:1, week:1, chars:[
-      { c:'家', hun:'집', eum:'가', strokes:10, say:'집 가! 가족 할 때 가!', ex:[['가족(家族)','함께 사는 식구들','👨‍👩‍👧‍👦'],['가정(家庭)','우리 집','🏠']] },
-      { c:'間', hun:'사이', eum:'간', strokes:12, say:'사이 간! 시간 할 때 간!', ex:[['시간(時間)','흐르는 동안','⏰'],['간식(間食)','끼니 사이에 먹는 음식','🍪']] },
-      { c:'江', hun:'강', eum:'강', strokes:6, say:'강 강! 한강 할 때 강!', ex:[['한강(漢江)','서울을 지나는 큰 강','🌉'],['강(江)','물이 흐르는 넓은 길','🏞️']] },
-      { c:'車', hun:'수레', eum:'거/차', strokes:7, say:'수레 차! 자동차 할 때 차!', ex:[['자동차(自動車)','스스로 굴러가는 차','🚗'],['기차(汽車)','길 위를 달리는 차','🚆'],['자전거(自轉車)','발로 밟아 타는 두 바퀴','🚲']] },
-      { c:'空', hun:'빌', eum:'공', strokes:8, say:'빌 공! 공기 할 때 공!', ex:[['공기(空氣)','우리가 숨 쉬는 것','💨'],['공항(空港)','비행기가 뜨고 내리는 곳','✈️']] }
+      { c:'一', hun:'한', eum:'일', strokes:1, radical:'一', say:'한 일! 일등 할 때 일!', ex:[['일등(一等)','첫 번째','🥇'],['일월(一月)','한 해의 첫째 달','🗓️'],['일요일(日曜日)','한 주의 첫날','📅']] },
+      { c:'二', hun:'두', eum:'이', strokes:2, radical:'二', say:'두 이! 이월 할 때 이!', ex:[['이등(二等)','두 번째','🥈'],['이월(二月)','한 해의 둘째 달','🗓️'],['이십(二十)','열의 두 배','🔢']] },
+      { c:'三', hun:'석', eum:'삼', strokes:3, radical:'一', say:'석 삼! 삼월 할 때 삼!', ex:[['삼국(三國)','세 나라','🏯'],['삼월(三月)','한 해의 셋째 달','🗓️'],['삼촌(三寸)','아버지의 남자 형제','👨']] },
+      { c:'四', hun:'넉', eum:'사', strokes:5, radical:'囗', say:'넉 사! 사월 할 때 사!', ex:[['사방(四方)','동서남북 네 쪽','🧭'],['사월(四月)','한 해의 넷째 달','🗓️'],['사촌(四寸)','아버지 형제의 자녀','🧑‍🤝‍🧑']] },
+      { c:'五', hun:'다섯', eum:'오', strokes:4, radical:'二', say:'다섯 오! 오월 할 때 오!', ex:[['오월(五月)','한 해의 다섯째 달','🗓️'],['오십(五十)','열의 다섯 배','🔢'],['오감(五感)','눈·귀·코·혀·살갗의 다섯 느낌','🖐️']] }
     ]},
     { day:2, week:1, chars:[
-      { c:'工', hun:'만들', eum:'공', strokes:3, say:'만들 공! 공장 할 때 공!', ex:[['공장(工場)','물건을 만드는 곳','🏭'],['목공(木工)','나무로 물건을 만드는 일','🔨']] },
-      { c:'記', hun:'기록할', eum:'기', strokes:10, say:'기록할 기! 일기 할 때 기!', ex:[['일기(日記)','하루를 적은 글','📔'],['기록(記錄)','적어서 남겨 둔 것','📝'],['기억(記憶)','머릿속에 간직한 것','🧠']] },
-      { c:'氣', hun:'기운', eum:'기', strokes:10, say:'기운 기! 공기 할 때 기!', ex:[['공기(空氣)','우리가 숨 쉬는 것','💨'],['기운(氣運)','몸과 마음의 힘','💪'],['용기(勇氣)','겁내지 않는 씩씩한 마음','🦁']] },
-      { c:'男', hun:'사내', eum:'남', strokes:7, say:'사내 남! 남자 할 때 남!', ex:[['남자(男子)','남자 어른과 아이','👦'],['소년(少年)','어린 나이의 남자아이','🧒']] },
-      { c:'內', hun:'안', eum:'내', strokes:4, say:'안 내! 안내 할 때 내!', ex:[['안내(案內)','어디인지 알려 주는 일','📢'],['실내(室內)','방 안','🏠'],['내용(內容)','안에 담긴 것','📄']] }
+      { c:'六', hun:'여섯', eum:'륙', strokes:4, radical:'八', say:'여섯 륙! 육십 할 때 륙!', ex:[['유월(六月)','한 해의 여섯째 달','🗓️'],['육십(六十)','열의 여섯 배','🔢']] },
+      { c:'七', hun:'일곱', eum:'칠', strokes:2, radical:'一', say:'일곱 칠! 칠월 할 때 칠!', ex:[['칠월(七月)','한 해의 일곱째 달','🗓️'],['칠석(七夕)','음력 7월 7일 밤','⭐'],['칠십(七十)','열의 일곱 배','🔢']] },
+      { c:'八', hun:'여덟', eum:'팔', strokes:2, radical:'八', say:'여덟 팔! 팔월 할 때 팔!', ex:[['팔월(八月)','한 해의 여덟째 달','🗓️'],['팔도(八道)','우리나라 여덟 고을','🗺️'],['팔십(八十)','열의 여덟 배','🔢']] },
+      { c:'九', hun:'아홉', eum:'구', strokes:2, radical:'乙', say:'아홉 구! 구월 할 때 구!', ex:[['구월(九月)','한 해의 아홉째 달','🗓️'],['구구단(九九段)','곱셈을 외우는 표','✖️'],['구십(九十)','열의 아홉 배','🔢']] },
+      { c:'十', hun:'열', eum:'십', strokes:2, radical:'十', say:'열 십! 십자 할 때 십!', ex:[['시월(十月)','한 해의 열째 달','🗓️'],['십자(十字)','열 개가 엇갈린 모양','➕'],['십중팔구(十中八九)','열 가운데 여덟아홉','🎯']] }
     ]},
     { day:3, week:1, chars:[
-      { c:'農', hun:'농사', eum:'농', strokes:13, say:'농사 농! 농부 할 때 농!', ex:[['농부(農夫)','농사짓는 사람','👨‍🌾'],['농사(農事)','곡식이나 채소를 기르는 일','🌾'],['농장(農場)','농사짓는 넓은 땅','🚜']] },
-      { c:'答', hun:'답할', eum:'답', strokes:12, say:'답할 답! 대답 할 때 답!', ex:[['대답(對答)','물음에 답하는 말','💬'],['정답(正答)','바른 답','✅']] },
-      { c:'道', hun:'길', eum:'도', strokes:13, say:'길 도! 도로 할 때 도!', ex:[['도로(道路)','차가 다니는 길','🛣️'],['철도(鐵道)','기차가 다니는 길','🚂']] },
-      { c:'動', hun:'움직일', eum:'동', strokes:11, say:'움직일 동! 운동 할 때 동!', ex:[['운동(運動)','몸을 움직이는 일','⚽'],['동물(動物)','움직이며 사는 생물','🐯'],['자동차(自動車)','스스로 움직이는 차','🚗']] },
-      { c:'力', hun:'힘', eum:'력', strokes:2, say:'힘 력! 노력 할 때 력!', ex:[['노력(努力)','힘을 다해 애쓰는 것','💪'],['운동(運動)','몸을 움직이는 일','⚽']] }
+      { c:'人', hun:'사람', eum:'인', strokes:2, radical:'人', say:'사람 인! 군인 할 때 인!', ex:[['인간(人間)','사람','🧑'],['군인(軍人)','군대에서 일하는 사람','🪖'],['인민(人民)','나라를 이루는 사람들','👥']] },
+      { c:'父', hun:'아비', eum:'부', strokes:4, radical:'父', say:'아비 부! 부모 할 때 부!', ex:[['부모(父母)','아버지와 어머니','👨‍👩‍👧'],['부자(父子)','아버지와 아들','👨‍👦'],['부친(父親)','아버지','👨']] },
+      { c:'母', hun:'어미', eum:'모', strokes:5, radical:'毋', say:'어미 모! 부모 할 때 모!', ex:[['부모(父母)','아버지와 어머니','👨‍👩‍👧'],['모녀(母女)','어머니와 딸','👩‍👧'],['모국(母國)','내가 태어난 나라','🏠']] },
+      { c:'兄', hun:'형', eum:'형', strokes:5, radical:'儿', say:'형 형! 형제 할 때 형!', ex:[['형제(兄弟)','형과 아우','👬'],['형제자매(兄弟姊妹)','형과 아우, 언니와 누이','👨‍👩‍👧‍👦']] },
+      { c:'弟', hun:'아우', eum:'제', strokes:7, radical:'弓', say:'아우 제! 형제 할 때 제!', ex:[['형제(兄弟)','형과 아우','👬'],['제자(弟子)','가르침을 받는 사람','🎓']] }
     ]},
     { day:4, week:1, chars:[
-      { c:'立', hun:'설', eum:'립', strokes:5, say:'설 립! 국립 할 때 립!', ex:[['국립(國立)','나라가 세운 것','🏛️'],['독립(獨立)','혼자서 서는 것','🗽'],['설립(設立)','기관을 새로 세우는 일','🏗️']] },
-      { c:'每', hun:'매양', eum:'매', strokes:7, say:'매양 매! 매일 할 때 매!', ex:[['매일(每日)','날마다','📅'],['매주(每週)','주마다','🗓️'],['매번(每番)','번마다','🔁']] },
-      { c:'名', hun:'이름', eum:'명', strokes:6, say:'이름 명! 성명 할 때 명!', ex:[['성명(姓名)','성과 이름','🪪'],['명찰(名札)','이름을 적은 표','🏷️'],['유명(有名)','이름이 널리 알려진 것','⭐']] },
-      { c:'物', hun:'물건', eum:'물', strokes:8, say:'물건 물! 물건 할 때 물!', ex:[['물건(物件)','쓸 만한 것','📦'],['동물(動物)','움직이며 사는 생물','🐯'],['식물(植物)','땅에서 자라는 풀과 나무','🌱']] },
-      { c:'方', hun:'모', eum:'방', strokes:4, say:'모 방! 방향 할 때 방!', ex:[['방향(方向)','어느 쪽을 향하는지','🧭'],['사방(四方)','동서남북 네 쪽','🌐']] }
+      { c:'女', hun:'계집', eum:'녀', strokes:3, radical:'女', say:'계집 녀! 남녀 할 때 녀!', ex:[['여자(女子)','여자인 사람','👧'],['남녀(男女)','남자와 여자','👫'],['여왕(女王)','여자 임금','👑']] },
+      { c:'生', hun:'날', eum:'생', strokes:5, radical:'生', say:'날 생! 생일 할 때 생!', ex:[['학생(學生)','배우는 사람','🎒'],['생일(生日)','태어난 날','🎂'],['선생(先生)','가르치는 사람','👩‍🏫']] },
+      { c:'長', hun:'긴', eum:'장', strokes:8, radical:'長', say:'긴 장! 교장 할 때 장!', ex:[['교장(校長)','학교의 으뜸 선생님','🏫'],['장녀(長女)','맏딸','👧'],['성장(成長)','자라서 커지는 것','🌱']] },
+      { c:'年', hun:'해', eum:'년', strokes:6, radical:'干', say:'해 년! 신년 할 때 년!', ex:[['신년(新年)','새로운 해','🎉'],['연도(年度)','일 년 동안의 기간','📅'],['소년(少年)','어린 나이의 남자아이','🧒']] },
+      { c:'大', hun:'큰', eum:'대', strokes:3, radical:'大', say:'큰 대! 대문 할 때 대!', ex:[['대문(大門)','큰 문','🚪'],['대한민국(大韓民國)','우리나라의 이름','🇰🇷'],['대학(大學)','고등학교 다음에 가는 학교','🎓']] }
     ]},
     { day:5, week:1, chars:[
-      { c:'不', hun:'아닐', eum:'불/부', strokes:4, say:'아닐 부! 부족 할 때 부!', ex:[['부족(不足)','모자라는 것','➖'],['불편(不便)','편하지 않은 것','😖']] },
-      { c:'事', hun:'일', eum:'사', strokes:8, say:'일 사! 식사 할 때 사!', ex:[['식사(食事)','밥 먹는 일','🍚'],['공사(工事)','건물을 짓는 일','🏗️'],['농사(農事)','곡식이나 채소를 기르는 일','🌾']] },
-      { c:'上', hun:'위', eum:'상', strokes:3, say:'위 상! 세상 할 때 상!', ex:[['세상(世上)','우리가 사는 이곳','🌍'],['상공(上空)','높은 하늘 위','☁️']] },
-      { c:'姓', hun:'성씨', eum:'성', strokes:8, say:'성씨 성! 성씨 할 때 성!', ex:[['성씨(姓氏)','집안의 이름','👪'],['성명(姓名)','성과 이름','🪪']] },
-      { c:'世', hun:'누리', eum:'세', strokes:5, say:'누리 세! 세상 할 때 세!', ex:[['세상(世上)','우리가 사는 이곳','🌍'],['세계(世界)','온 누리, 모든 나라','🗺️']] }
+      { c:'日', hun:'날', eum:'일', strokes:4, radical:'日', say:'날 일! 생일 할 때 일!', ex:[['생일(生日)','태어난 날','🎂'],['일요일(日曜日)','한 주의 첫날','📅'],['일월(日月)','해와 달','🌞']] },
+      { c:'月', hun:'달', eum:'월', strokes:4, radical:'月', say:'달 월! 월요일 할 때 월!', ex:[['월요일(月曜日)','한 주의 둘째 날','📅'],['정월(正月)','한 해의 첫째 달','🌕'],['세월(歲月)','흘러가는 시간','⏳']] },
+      { c:'火', hun:'불', eum:'화', strokes:4, radical:'火', say:'불 화! 화산 할 때 화!', ex:[['화산(火山)','불을 뿜는 산','🌋'],['화요일(火曜日)','한 주의 셋째 날','📅'],['소화(消火)','불을 끄는 일','🧯']] },
+      { c:'水', hun:'물', eum:'수', strokes:4, radical:'水', say:'물 수! 수도 할 때 수!', ex:[['수요일(水曜日)','한 주의 넷째 날','📅'],['수도(水道)','물을 보내는 길','🚰'],['생수(生水)','끓이지 않은 물','💧']] },
+      { c:'土', hun:'흙', eum:'토', strokes:3, radical:'土', say:'흙 토! 토요일 할 때 토!', ex:[['토요일(土曜日)','한 주의 여섯째 날','📅'],['국토(國土)','나라의 땅','🗺️'],['토목(土木)','흙과 나무를 쓰는 공사','🏗️']] }
     ]},
     { day:6, week:2, chars:[
-      { c:'手', hun:'손', eum:'수', strokes:4, say:'손 수! 박수 할 때 수!', ex:[['박수(拍手)','손뼉을 치는 것','👏'],['수건(手巾)','손이나 몸을 닦는 천','🧺'],['세수(洗手)','얼굴을 씻는 일','🧼']] },
-      { c:'市', hun:'시장', eum:'시', strokes:5, say:'시장 시! 시장 할 때 시!', ex:[['시장(市場)','물건을 사고파는 곳','🛒'],['도시(都市)','사람과 건물이 많은 곳','🏙️'],['시민(市民)','도시에 사는 사람','👥']] },
-      { c:'時', hun:'때', eum:'시', strokes:10, say:'때 시! 시간 할 때 시!', ex:[['시간(時間)','흐르는 동안','⏰'],['시계(時計)','시간을 알려 주는 기계','⌚']] },
-      { c:'食', hun:'밥', eum:'식/먹을 사', strokes:9, say:'밥 식! 식사 할 때 식!', ex:[['식사(食事)','밥 먹는 일','🍚'],['음식(飮食)','먹고 마시는 것','🍱'],['간식(間食)','끼니 사이에 먹는 음식','🍪']] },
-      { c:'安', hun:'편안할', eum:'안', strokes:6, say:'편안할 안! 안녕 할 때 안!', ex:[['안녕(安寧)','편안하고 평화로운 것','🙋'],['안전(安全)','다치지 않고 편안한 것','🦺'],['편안(便安)','마음이 편한 것','😌']] }
+      { c:'山', hun:'메', eum:'산', strokes:3, radical:'山', say:'메 산! 남산 할 때 산!', ex:[['남산(南山)','남쪽에 있는 산','🏞️'],['등산(登山)','산을 올라가는 일','🥾'],['화산(火山)','불을 뿜는 산','🌋']] },
+      { c:'木', hun:'나무', eum:'목', strokes:4, radical:'木', say:'나무 목! 목요일 할 때 목!', ex:[['목요일(木曜日)','한 주의 다섯째 날','📅'],['목수(木手)','나무로 물건을 만드는 사람','🔨'],['수목(樹木)','나무','🌳']] },
+      { c:'白', hun:'흰', eum:'백', strokes:5, radical:'白', say:'흰 백! 백색 할 때 백!', ex:[['백색(白色)','하얀 빛깔','⚪'],['백인(白人)','살갗이 흰 사람','🧑'],['백지(白紙)','하얀 종이','📄']] },
+      { c:'靑', hun:'푸를', eum:'청', strokes:8, radical:'靑', say:'푸를 청! 청산 할 때 청!', ex:[['청색(靑色)','푸른 빛깔','🔵'],['청년(靑年)','젊은 사람','🧑'],['청산(靑山)','푸른 산','🏔️']] },
+      { c:'小', hun:'작을', eum:'소', strokes:3, radical:'小', say:'작을 소! 소국 할 때 소!', ex:[['소국(小國)','작은 나라','🏝️'],['소설(小說)','이야기로 쓴 글','📖'],['소인(小人)','키가 작은 사람','🧒']] }
     ]},
     { day:7, week:2, chars:[
-      { c:'午', hun:'낮', eum:'오', strokes:4, say:'낮 오! 오전 할 때 오!', ex:[['오전(午前)','낮 12시 전','🌅'],['오후(午後)','낮 12시 후','🌇'],['정오(正午)','낮 12시','☀️']] },
-      { c:'右', hun:'오른', eum:'우', strokes:5, say:'오른 우! 우측 할 때 우!', ex:[['우측(右側)','오른쪽','➡️'],['우회전(右回轉)','오른쪽으로 도는 것','↩️']] },
-      { c:'自', hun:'스스로', eum:'자', strokes:6, say:'스스로 자! 자전거 할 때 자!', ex:[['자전거(自轉車)','발로 밟아 타는 두 바퀴','🚲'],['자동차(自動車)','스스로 움직이는 차','🚗'],['자신(自身)','바로 나 자신','😎']] },
-      { c:'子', hun:'아들', eum:'자', strokes:3, say:'아들 자! 왕자 할 때 자!', ex:[['왕자(王子)','임금의 아들','🤴'],['자식(子息)','아들딸','👶']] },
-      { c:'場', hun:'마당', eum:'장', strokes:12, say:'마당 장! 운동장 할 때 장!', ex:[['운동장(運動場)','운동하는 넓은 곳','🏃'],['시장(市場)','물건을 사고파는 곳','🛒'],['공장(工場)','물건을 만드는 곳','🏭']] }
+      { c:'東', hun:'동녘', eum:'동', strokes:8, radical:'木', say:'동녘 동! 동해 할 때 동!', ex:[['동문(東門)','동쪽 문','🚪'],['동서(東西)','동쪽과 서쪽','↔️'],['동해(東海)','우리나라 동쪽 바다','🌊']] },
+      { c:'西', hun:'서녘', eum:'서', strokes:6, radical:'襾', say:'서녘 서! 서해 할 때 서!', ex:[['서문(西門)','서쪽 문','🚪'],['동서(東西)','동쪽과 서쪽','↔️'],['서해(西海)','우리나라 서쪽 바다','🌅']] },
+      { c:'南', hun:'남녘', eum:'남', strokes:9, radical:'十', say:'남녘 남! 남산 할 때 남!', ex:[['남산(南山)','남쪽에 있는 산','🏞️'],['남북(南北)','남쪽과 북쪽','↕️'],['남방(南方)','남쪽 지방','🌴']] },
+      { c:'北', hun:'북녘', eum:'북', strokes:5, radical:'匕', say:'북녘 북! 북문 할 때 북!', ex:[['북문(北門)','북쪽 문','🚪'],['남북(南北)','남쪽과 북쪽','↕️'],['북한(北韓)','휴전선 북쪽의 지역','🗺️']] },
+      { c:'中', hun:'가운데', eum:'중', strokes:4, radical:'丨', say:'가운데 중! 중심 할 때 중!', ex:[['중심(中心)','가운데','🎯'],['중국(中國)','아시아의 큰 나라','🏯'],['중학생(中學生)','중학교에 다니는 학생','🎒']] }
     ]},
     { day:8, week:2, chars:[
-      { c:'電', hun:'번개', eum:'전', strokes:13, say:'번개 전! 전화 할 때 전!', ex:[['전화(電話)','멀리서 말하는 기계','📞'],['전기(電氣)','불을 켜고 기계를 움직이는 힘','⚡'],['전등(電燈)','전기로 켜는 등','💡']] },
-      { c:'前', hun:'앞', eum:'전', strokes:9, say:'앞 전! 오전 할 때 전!', ex:[['오전(午前)','낮 12시 전','🌅'],['이전(以前)','그 전','⏪']] },
-      { c:'全', hun:'온전할', eum:'전', strokes:6, say:'온전할 전! 안전 할 때 전!', ex:[['안전(安全)','다치지 않고 편안한 것','🦺'],['전부(全部)','하나도 빠짐없이 다','💯'],['완전(完全)','빠짐없이 온전한 것','✅']] },
-      { c:'正', hun:'바를', eum:'정', strokes:5, say:'바를 정! 정답 할 때 정!', ex:[['정답(正答)','바른 답','✅'],['정오(正午)','낮 12시','☀️'],['정직(正直)','거짓 없는 바른 마음','😇']] },
-      { c:'足', hun:'발/족할', eum:'족', strokes:7, say:'발 족! 부족 할 때 족!', ex:[['부족(不足)','모자라는 것','➖'],['만족(滿足)','흐뭇하게 채워진 마음','😊']] }
+      { c:'國', hun:'나라', eum:'국', strokes:11, radical:'囗', say:'나라 국! 한국 할 때 국!', ex:[['한국(韓國)','우리나라','🇰🇷'],['국민(國民)','나라의 백성','👥'],['외국(外國)','다른 나라','✈️']] },
+      { c:'韓', hun:'한국', eum:'한', strokes:17, radical:'韋', say:'한국 한! 한국 할 때 한!', ex:[['한국(韓國)','우리나라','🇰🇷'],['대한민국(大韓民國)','우리나라의 이름','🇰🇷'],['한일(韓日)','한국과 일본','🤝']] },
+      { c:'民', hun:'백성', eum:'민', strokes:5, radical:'氏', say:'백성 민! 국민 할 때 민!', ex:[['국민(國民)','나라의 백성','👥'],['민심(民心)','백성의 마음','❤️'],['인민(人民)','나라를 이루는 사람들','🧑‍🤝‍🧑']] },
+      { c:'王', hun:'임금', eum:'왕', strokes:4, radical:'玉', say:'임금 왕! 왕자 할 때 왕!', ex:[['왕자(王子)','임금의 아들','🤴'],['여왕(女王)','여자 임금','👑'],['국왕(國王)','나라의 임금','👑']] },
+      { c:'軍', hun:'군사', eum:'군', strokes:9, radical:'車', say:'군사 군! 군대 할 때 군!', ex:[['군인(軍人)','군대에서 일하는 사람','🪖'],['군대(軍隊)','나라를 지키는 군인들','🪖'],['국군(國軍)','나라의 군대','🎖️']] }
     ]},
     { day:9, week:2, chars:[
-      { c:'左', hun:'왼', eum:'좌', strokes:5, say:'왼 좌! 좌측 할 때 좌!', ex:[['좌측(左側)','왼쪽','⬅️'],['좌회전(左回轉)','왼쪽으로 도는 것','↪️']] },
-      { c:'直', hun:'곧을', eum:'직', strokes:8, say:'곧을 직! 직선 할 때 직!', ex:[['직선(直線)','곧게 뻗은 선','📏'],['직접(直接)','바로 내가 하는 것','🙋'],['직진(直進)','곧게 앞으로 가는 것','⬆️']] },
-      { c:'平', hun:'평평할', eum:'평', strokes:5, say:'평평할 평! 평화 할 때 평!', ex:[['평화(平和)','다투지 않고 평온한 것','🕊️'],['평평(平平)','언덕 없이 고른 것','➖']] },
-      { c:'下', hun:'아래', eum:'하', strokes:3, say:'아래 하! 지하 할 때 하!', ex:[['지하(地下)','땅속 아래','🚇'],['상하(上下)','위와 아래','↕️']] },
-      { c:'漢', hun:'한나라', eum:'한', strokes:14, say:'한나라 한! 한강 할 때 한!', ex:[['한강(漢江)','서울을 지나는 큰 강','🌉'],['한자(漢字)','중국에서 온 글자','✍️']] }
+      { c:'校', hun:'학교', eum:'교', strokes:10, radical:'木', say:'학교 교! 학교 할 때 교!', ex:[['학교(學校)','학생을 가르치는 곳','🏫'],['교장(校長)','학교의 으뜸 선생님','👨‍🏫'],['교문(校門)','학교의 문','🚪']] },
+      { c:'學', hun:'배울', eum:'학', strokes:16, radical:'子', say:'배울 학! 학교 할 때 학!', ex:[['학교(學校)','학생을 가르치는 곳','🏫'],['학생(學生)','배우는 사람','🎒'],['중학생(中學生)','중학교에 다니는 학생','🎒']] },
+      { c:'敎', hun:'가르칠', eum:'교', strokes:11, radical:'攴', say:'가르칠 교! 교실 할 때 교!', ex:[['교실(敎室)','공부하는 방','🏫'],['교육(敎育)','지식과 예절을 가르치는 일','📚'],['교사(敎師)','가르치는 선생님','👩‍🏫']] },
+      { c:'先', hun:'먼저', eum:'선', strokes:6, radical:'儿', say:'먼저 선! 선생 할 때 선!', ex:[['선생(先生)','가르치는 사람','👩‍🏫'],['선배(先輩)','먼저 학교에 들어온 사람','🙋'],['선조(先祖)','먼저 살았던 조상','📜']] },
+      { c:'室', hun:'집', eum:'실', strokes:9, radical:'宀', say:'집 실! 교실 할 때 실!', ex:[['교실(敎室)','공부하는 방','🏫'],['화장실(化粧室)','씻고 볼 일 보는 곳','🚻'],['왕실(王室)','임금의 집안','🏰']] }
     ]},
     { day:10, week:2, chars:[
-      { c:'海', hun:'바다', eum:'해', strokes:10, say:'바다 해! 동해 할 때 해!', ex:[['동해(東海)','우리나라 동쪽 바다','🌊'],['서해(西海)','우리나라 서쪽 바다','🌅']] },
-      { c:'話', hun:'말씀', eum:'화', strokes:13, say:'말씀 화! 전화 할 때 화!', ex:[['전화(電話)','멀리서 말하는 기계','📞'],['대화(對話)','서로 이야기하는 것','💬']] },
-      { c:'活', hun:'살', eum:'활', strokes:9, say:'살 활! 생활 할 때 활!', ex:[['생활(生活)','살아가는 모습','🏡'],['활동(活動)','몸을 움직이며 하는 일','🏃']] },
-      { c:'孝', hun:'효도', eum:'효', strokes:7, say:'효도 효! 효도 할 때 효!', ex:[['효도(孝道)','부모님께 잘하는 것','💝'],['효자(孝子)','효도하는 자식','👦']] },
-      { c:'後', hun:'뒤', eum:'후', strokes:9, say:'뒤 후! 오후 할 때 후!', ex:[['오후(午後)','낮 12시 후','🌇'],['후반(後半)','뒤쪽 절반','⏱️']] }
+      { c:'金', hun:'쇠', eum:'금', strokes:8, radical:'金', say:'쇠 금! 금요일 할 때 금!', ex:[['금요일(金曜日)','한 주의 다섯째 날','📅'],['금(金)','반짝이는 귀한 쇠','🪙'],['금은(金銀)','금과 은','💰']] },
+      { c:'萬', hun:'일만', eum:'만', strokes:13, radical:'艸', say:'일만 만! 만세 할 때 만!', ex:[['만세(萬歲)','기쁨을 크게 외치는 말','🙌'],['만년(萬年)','아주 오랜 세월','⏳'],['만일(萬一)','혹시 그렇게 되면','🤔']] },
+      { c:'門', hun:'문', eum:'문', strokes:8, radical:'門', say:'문 문! 대문 할 때 문!', ex:[['대문(大門)','큰 문','🚪'],['교문(校門)','학교의 문','🏫'],['수문(水門)','물을 막거나 흘려보내는 문','🌊']] },
+      { c:'外', hun:'바깥', eum:'외', strokes:5, radical:'夕', say:'바깥 외! 외국 할 때 외!', ex:[['외국(外國)','다른 나라','✈️'],['해외(海外)','바다 건너 다른 나라','🌏'],['외삼촌(外三寸)','어머니의 남자 형제','👨']] },
+      { c:'寸', hun:'마디', eum:'촌', strokes:3, radical:'寸', say:'마디 촌! 삼촌 할 때 촌!', ex:[['삼촌(三寸)','아버지의 남자 형제','👨'],['사촌(四寸)','아버지 형제의 자녀','🧑‍🤝‍🧑'],['외삼촌(外三寸)','어머니의 남자 형제','👨']] }
+    ]},
+  ];
+
+  var CURRICULUM_G7 = [
+    { day:1, week:1, chars:[
+      { c:'家', hun:'집', eum:'가', strokes:10, radical:'宀', say:'집 가! 가족 할 때 가!', ex:[['가족(家族)','함께 사는 식구들','👨‍👩‍👧‍👦'],['가정(家庭)','우리 집','🏠']] },
+      { c:'間', hun:'사이', eum:'간', strokes:12, radical:'門', say:'사이 간! 시간 할 때 간!', ex:[['시간(時間)','흐르는 동안','⏰'],['간식(間食)','끼니 사이에 먹는 음식','🍪']] },
+      { c:'江', hun:'강', eum:'강', strokes:6, radical:'水', say:'강 강! 한강 할 때 강!', ex:[['한강(漢江)','서울을 지나는 큰 강','🌉'],['강(江)','물이 흐르는 넓은 길','🏞️']] },
+      { c:'車', hun:'수레', eum:'거/차', strokes:7, radical:'車', say:'수레 차! 자동차 할 때 차!', ex:[['자동차(自動車)','스스로 굴러가는 차','🚗'],['기차(汽車)','길 위를 달리는 차','🚆'],['자전거(自轉車)','발로 밟아 타는 두 바퀴','🚲']] },
+      { c:'空', hun:'빌', eum:'공', strokes:8, radical:'穴', say:'빌 공! 공기 할 때 공!', ex:[['공기(空氣)','우리가 숨 쉬는 것','💨'],['공항(空港)','비행기가 뜨고 내리는 곳','✈️']] }
+    ]},
+    { day:2, week:1, chars:[
+      { c:'工', hun:'만들', eum:'공', strokes:3, radical:'工', say:'만들 공! 공장 할 때 공!', ex:[['공장(工場)','물건을 만드는 곳','🏭'],['목공(木工)','나무로 물건을 만드는 일','🔨']] },
+      { c:'記', hun:'기록할', eum:'기', strokes:10, radical:'言', say:'기록할 기! 일기 할 때 기!', ex:[['일기(日記)','하루를 적은 글','📔'],['기록(記錄)','적어서 남겨 둔 것','📝'],['기억(記憶)','머릿속에 간직한 것','🧠']] },
+      { c:'氣', hun:'기운', eum:'기', strokes:10, radical:'气', say:'기운 기! 공기 할 때 기!', ex:[['공기(空氣)','우리가 숨 쉬는 것','💨'],['기운(氣運)','몸과 마음의 힘','💪'],['용기(勇氣)','겁내지 않는 씩씩한 마음','🦁']] },
+      { c:'男', hun:'사내', eum:'남', strokes:7, radical:'田', say:'사내 남! 남자 할 때 남!', ex:[['남자(男子)','남자 어른과 아이','👦'],['소년(少年)','어린 나이의 남자아이','🧒']] },
+      { c:'內', hun:'안', eum:'내', strokes:4, radical:'入', say:'안 내! 안내 할 때 내!', ex:[['안내(案內)','어디인지 알려 주는 일','📢'],['실내(室內)','방 안','🏠'],['내용(內容)','안에 담긴 것','📄']] }
+    ]},
+    { day:3, week:1, chars:[
+      { c:'農', hun:'농사', eum:'농', strokes:13, radical:'辰', say:'농사 농! 농부 할 때 농!', ex:[['농부(農夫)','농사짓는 사람','👨‍🌾'],['농사(農事)','곡식이나 채소를 기르는 일','🌾'],['농장(農場)','농사짓는 넓은 땅','🚜']] },
+      { c:'答', hun:'답할', eum:'답', strokes:12, radical:'竹', say:'답할 답! 대답 할 때 답!', ex:[['대답(對答)','물음에 답하는 말','💬'],['정답(正答)','바른 답','✅']] },
+      { c:'道', hun:'길', eum:'도', strokes:13, radical:'辵', say:'길 도! 도로 할 때 도!', ex:[['도로(道路)','차가 다니는 길','🛣️'],['철도(鐵道)','기차가 다니는 길','🚂']] },
+      { c:'動', hun:'움직일', eum:'동', strokes:11, radical:'力', say:'움직일 동! 운동 할 때 동!', ex:[['운동(運動)','몸을 움직이는 일','⚽'],['동물(動物)','움직이며 사는 생물','🐯'],['자동차(自動車)','스스로 움직이는 차','🚗']] },
+      { c:'力', hun:'힘', eum:'력', strokes:2, radical:'力', say:'힘 력! 노력 할 때 력!', ex:[['노력(努力)','힘을 다해 애쓰는 것','💪'],['운동(運動)','몸을 움직이는 일','⚽']] }
+    ]},
+    { day:4, week:1, chars:[
+      { c:'立', hun:'설', eum:'립', strokes:5, radical:'立', say:'설 립! 국립 할 때 립!', ex:[['국립(國立)','나라가 세운 것','🏛️'],['독립(獨立)','혼자서 서는 것','🗽'],['설립(設立)','기관을 새로 세우는 일','🏗️']] },
+      { c:'每', hun:'매양', eum:'매', strokes:7, radical:'毋', say:'매양 매! 매일 할 때 매!', ex:[['매일(每日)','날마다','📅'],['매주(每週)','주마다','🗓️'],['매번(每番)','번마다','🔁']] },
+      { c:'名', hun:'이름', eum:'명', strokes:6, radical:'口', say:'이름 명! 성명 할 때 명!', ex:[['성명(姓名)','성과 이름','🪪'],['명찰(名札)','이름을 적은 표','🏷️'],['유명(有名)','이름이 널리 알려진 것','⭐']] },
+      { c:'物', hun:'물건', eum:'물', strokes:8, radical:'牛', say:'물건 물! 물건 할 때 물!', ex:[['물건(物件)','쓸 만한 것','📦'],['동물(動物)','움직이며 사는 생물','🐯'],['식물(植物)','땅에서 자라는 풀과 나무','🌱']] },
+      { c:'方', hun:'모', eum:'방', strokes:4, radical:'方', say:'모 방! 방향 할 때 방!', ex:[['방향(方向)','어느 쪽을 향하는지','🧭'],['사방(四方)','동서남북 네 쪽','🌐']] }
+    ]},
+    { day:5, week:1, chars:[
+      { c:'不', hun:'아닐', eum:'불/부', strokes:4, radical:'一', say:'아닐 부! 부족 할 때 부!', ex:[['부족(不足)','모자라는 것','➖'],['불편(不便)','편하지 않은 것','😖']] },
+      { c:'事', hun:'일', eum:'사', strokes:8, radical:'亅', say:'일 사! 식사 할 때 사!', ex:[['식사(食事)','밥 먹는 일','🍚'],['공사(工事)','건물을 짓는 일','🏗️'],['농사(農事)','곡식이나 채소를 기르는 일','🌾']] },
+      { c:'上', hun:'위', eum:'상', strokes:3, radical:'一', say:'위 상! 세상 할 때 상!', ex:[['세상(世上)','우리가 사는 이곳','🌍'],['상공(上空)','높은 하늘 위','☁️']] },
+      { c:'姓', hun:'성씨', eum:'성', strokes:8, radical:'女', say:'성씨 성! 성씨 할 때 성!', ex:[['성씨(姓氏)','집안의 이름','👪'],['성명(姓名)','성과 이름','🪪']] },
+      { c:'世', hun:'누리', eum:'세', strokes:5, radical:'一', say:'누리 세! 세상 할 때 세!', ex:[['세상(世上)','우리가 사는 이곳','🌍'],['세계(世界)','온 누리, 모든 나라','🗺️']] }
+    ]},
+    { day:6, week:2, chars:[
+      { c:'手', hun:'손', eum:'수', strokes:4, radical:'手', say:'손 수! 박수 할 때 수!', ex:[['박수(拍手)','손뼉을 치는 것','👏'],['수건(手巾)','손이나 몸을 닦는 천','🧺'],['세수(洗手)','얼굴을 씻는 일','🧼']] },
+      { c:'市', hun:'시장', eum:'시', strokes:5, radical:'巾', say:'시장 시! 시장 할 때 시!', ex:[['시장(市場)','물건을 사고파는 곳','🛒'],['도시(都市)','사람과 건물이 많은 곳','🏙️'],['시민(市民)','도시에 사는 사람','👥']] },
+      { c:'時', hun:'때', eum:'시', strokes:10, radical:'日', say:'때 시! 시간 할 때 시!', ex:[['시간(時間)','흐르는 동안','⏰'],['시계(時計)','시간을 알려 주는 기계','⌚']] },
+      { c:'食', hun:'밥', eum:'식/먹을 사', strokes:9, radical:'食', say:'밥 식! 식사 할 때 식!', ex:[['식사(食事)','밥 먹는 일','🍚'],['음식(飮食)','먹고 마시는 것','🍱'],['간식(間食)','끼니 사이에 먹는 음식','🍪']] },
+      { c:'安', hun:'편안할', eum:'안', strokes:6, radical:'宀', say:'편안할 안! 안녕 할 때 안!', ex:[['안녕(安寧)','편안하고 평화로운 것','🙋'],['안전(安全)','다치지 않고 편안한 것','🦺'],['편안(便安)','마음이 편한 것','😌']] }
+    ]},
+    { day:7, week:2, chars:[
+      { c:'午', hun:'낮', eum:'오', strokes:4, radical:'十', say:'낮 오! 오전 할 때 오!', ex:[['오전(午前)','낮 12시 전','🌅'],['오후(午後)','낮 12시 후','🌇'],['정오(正午)','낮 12시','☀️']] },
+      { c:'右', hun:'오른', eum:'우', strokes:5, radical:'口', say:'오른 우! 우측 할 때 우!', ex:[['우측(右側)','오른쪽','➡️'],['우회전(右回轉)','오른쪽으로 도는 것','↩️']] },
+      { c:'自', hun:'스스로', eum:'자', strokes:6, radical:'自', say:'스스로 자! 자전거 할 때 자!', ex:[['자전거(自轉車)','발로 밟아 타는 두 바퀴','🚲'],['자동차(自動車)','스스로 움직이는 차','🚗'],['자신(自身)','바로 나 자신','😎']] },
+      { c:'子', hun:'아들', eum:'자', strokes:3, radical:'子', say:'아들 자! 왕자 할 때 자!', ex:[['왕자(王子)','임금의 아들','🤴'],['자식(子息)','아들딸','👶']] },
+      { c:'場', hun:'마당', eum:'장', strokes:12, radical:'土', say:'마당 장! 운동장 할 때 장!', ex:[['운동장(運動場)','운동하는 넓은 곳','🏃'],['시장(市場)','물건을 사고파는 곳','🛒'],['공장(工場)','물건을 만드는 곳','🏭']] }
+    ]},
+    { day:8, week:2, chars:[
+      { c:'電', hun:'번개', eum:'전', strokes:13, radical:'雨', say:'번개 전! 전화 할 때 전!', ex:[['전화(電話)','멀리서 말하는 기계','📞'],['전기(電氣)','불을 켜고 기계를 움직이는 힘','⚡'],['전등(電燈)','전기로 켜는 등','💡']] },
+      { c:'前', hun:'앞', eum:'전', strokes:9, radical:'刀', say:'앞 전! 오전 할 때 전!', ex:[['오전(午前)','낮 12시 전','🌅'],['이전(以前)','그 전','⏪']] },
+      { c:'全', hun:'온전할', eum:'전', strokes:6, radical:'入', say:'온전할 전! 안전 할 때 전!', ex:[['안전(安全)','다치지 않고 편안한 것','🦺'],['전부(全部)','하나도 빠짐없이 다','💯'],['완전(完全)','빠짐없이 온전한 것','✅']] },
+      { c:'正', hun:'바를', eum:'정', strokes:5, radical:'止', say:'바를 정! 정답 할 때 정!', ex:[['정답(正答)','바른 답','✅'],['정오(正午)','낮 12시','☀️'],['정직(正直)','거짓 없는 바른 마음','😇']] },
+      { c:'足', hun:'발/족할', eum:'족', strokes:7, radical:'足', say:'발 족! 부족 할 때 족!', ex:[['부족(不足)','모자라는 것','➖'],['만족(滿足)','흐뭇하게 채워진 마음','😊']] }
+    ]},
+    { day:9, week:2, chars:[
+      { c:'左', hun:'왼', eum:'좌', strokes:5, radical:'工', say:'왼 좌! 좌측 할 때 좌!', ex:[['좌측(左側)','왼쪽','⬅️'],['좌회전(左回轉)','왼쪽으로 도는 것','↪️']] },
+      { c:'直', hun:'곧을', eum:'직', strokes:8, radical:'目', say:'곧을 직! 직선 할 때 직!', ex:[['직선(直線)','곧게 뻗은 선','📏'],['직접(直接)','바로 내가 하는 것','🙋'],['직진(直進)','곧게 앞으로 가는 것','⬆️']] },
+      { c:'平', hun:'평평할', eum:'평', strokes:5, radical:'干', say:'평평할 평! 평화 할 때 평!', ex:[['평화(平和)','다투지 않고 평온한 것','🕊️'],['평평(平平)','언덕 없이 고른 것','➖']] },
+      { c:'下', hun:'아래', eum:'하', strokes:3, radical:'一', say:'아래 하! 지하 할 때 하!', ex:[['지하(地下)','땅속 아래','🚇'],['상하(上下)','위와 아래','↕️']] },
+      { c:'漢', hun:'한나라', eum:'한', strokes:14, radical:'水', say:'한나라 한! 한강 할 때 한!', ex:[['한강(漢江)','서울을 지나는 큰 강','🌉'],['한자(漢字)','중국에서 온 글자','✍️']] }
+    ]},
+    { day:10, week:2, chars:[
+      { c:'海', hun:'바다', eum:'해', strokes:10, radical:'水', say:'바다 해! 동해 할 때 해!', ex:[['동해(東海)','우리나라 동쪽 바다','🌊'],['서해(西海)','우리나라 서쪽 바다','🌅']] },
+      { c:'話', hun:'말씀', eum:'화', strokes:13, radical:'言', say:'말씀 화! 전화 할 때 화!', ex:[['전화(電話)','멀리서 말하는 기계','📞'],['대화(對話)','서로 이야기하는 것','💬']] },
+      { c:'活', hun:'살', eum:'활', strokes:9, radical:'水', say:'살 활! 생활 할 때 활!', ex:[['생활(生活)','살아가는 모습','🏡'],['활동(活動)','몸을 움직이며 하는 일','🏃']] },
+      { c:'孝', hun:'효도', eum:'효', strokes:7, radical:'子', say:'효도 효! 효도 할 때 효!', ex:[['효도(孝道)','부모님께 잘하는 것','💝'],['효자(孝子)','효도하는 자식','👦']] },
+      { c:'後', hun:'뒤', eum:'후', strokes:9, radical:'彳', say:'뒤 후! 오후 할 때 후!', ex:[['오후(午後)','낮 12시 후','🌇'],['후반(後半)','뒤쪽 절반','⏱️']] }
     ]}
   ];
 
-  var DAYS = [];
-  var CHARS = [];
-  var CH_MAP = {};
-  CURRICULUM.forEach(function(d){
-    var arr = d.chars.map(function(x){ x.day = d.day; x.week = d.week; return x; });
-    DAYS[d.day] = arr;
-    arr.forEach(function(x){ CHARS.push(x); CH_MAP[x.c] = x; });
-  });
+  function buildGrade(curriculum){
+    var days = [], chars = [], map = {};
+    for(var i = 0; i <= 10; i++){ days[i] = []; }
+    curriculum.forEach(function(d){
+      var arr = d.chars.map(function(x){ x.day = d.day; x.week = d.week; return x; });
+      days[d.day] = arr;
+      arr.forEach(function(x){ chars.push(x); map[x.c] = x; });
+    });
+    return { days:days, chars:chars, map:map };
+  }
+
+  var STORE_KEY = 'hanja_adventure_v1';       /* 준7급 (기존 저장소 그대로) */
+  var STORE_KEY_G8 = 'hanja_adventure_v1_g8'; /* 8급 전용 저장소 */
+  var ACTIVE_GRADE_KEY = 'hanja_adventure_v1_grade';
+
+  var GRADES = {
+    g8: { id:'g8', name:'8급', tab:'8급 복습 (50자)', storeKey:STORE_KEY_G8, built:buildGrade(CURRICULUM_G8), state:null },
+    g7: { id:'g7', name:'준7급', tab:'준7급 도전 (50자)', storeKey:STORE_KEY, built:buildGrade(CURRICULUM_G7), state:null }
+  };
+  var GRADE = null;
+  var DAYS = [], CHARS = [], CH_MAP = {};
   function dayChars(d){ return DAYS[d] || []; }
   function weekOfDay(d){ return d <= 5 ? 1 : 2; }
   function weekChars(w){ return CHARS.filter(function(x){ return x.week === w; }); }
@@ -752,14 +862,14 @@
   var VALID_QUIZ_IDS = ['d1','d2','d3','d4','d5','d6','d7','d8','d9','d10','w1','w2','all'];
 
   /* =========================================================
-     2. 상태 저장 (localStorage)
+     2. 상태 저장 (localStorage) — 급수별로 따로 저장
      ========================================================= */
-  var STORE_KEY = 'hanja_adventure_v1';
   function defaultState(){
     return { app:'hanja-adventure', version:1, learned:{}, practice:{}, stars:0, quizBest:{}, quizCleared:{}, settings:{ sound:true } };
   }
-  function sanitizeState(raw){
+  function sanitizeState(raw, map){
     if(!raw || typeof raw !== 'object') return null;
+    if(!map) map = CH_MAP;
     var src = (raw.state && typeof raw.state === 'object') ? raw.state : raw;
     var looksMine = (raw.app === 'hanja-adventure') || (src.app === 'hanja-adventure') ||
       (typeof src.learned === 'object' && src.learned !== null && typeof src.stars === 'number');
@@ -767,11 +877,11 @@
     var out = defaultState();
     if(src.settings && typeof src.settings.sound === 'boolean'){ out.settings.sound = src.settings.sound; }
     if(src.learned && typeof src.learned === 'object'){
-      Object.keys(src.learned).forEach(function(k){ if(CH_MAP[k] && src.learned[k]) out.learned[k] = true; });
+      Object.keys(src.learned).forEach(function(k){ if(map[k] && src.learned[k]) out.learned[k] = true; });
     }
     if(src.practice && typeof src.practice === 'object'){
       Object.keys(src.practice).forEach(function(k){
-        if(!CH_MAP[k]) return;
+        if(!map[k]) return;
         var n = Math.floor(Number(src.practice[k]));
         if(isFinite(n) && n > 0) out.practice[k] = Math.min(n, 9999);
       });
@@ -795,18 +905,47 @@
     Object.keys(out.learned).forEach(function(k){ if(!out.practice[k]) out.practice[k] = 1; });
     return out;
   }
-  function loadState(){
+  function loadGradeState(id){
+    var g = GRADES[id];
     try{
-      var raw = window.localStorage.getItem(STORE_KEY);
+      var raw = window.localStorage.getItem(g.storeKey);
       if(!raw) return defaultState();
       var parsed = JSON.parse(raw);
-      return sanitizeState(parsed) || defaultState();
+      return sanitizeState(parsed, g.built.map) || defaultState();
     }catch(e){ return defaultState(); }
   }
-  function save(){
-    try{ window.localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){}
+  function saveGrade(id){
+    var g = GRADES[id];
+    try{ window.localStorage.setItem(g.storeKey, JSON.stringify(g.state)); }catch(e){}
   }
-  var S = loadState();
+  function save(){
+    if(!GRADE) return;
+    try{ window.localStorage.setItem(GRADE.storeKey, JSON.stringify(S)); }catch(e){}
+  }
+  function applyActiveGrade(id, quiet){
+    if(!GRADES[id]) id = 'g7';
+    GRADE = GRADES[id];
+    DAYS = GRADE.built.days;
+    CHARS = GRADE.built.chars;
+    CH_MAP = GRADE.built.map;
+    S = GRADE.state;
+    if(!quiet){ try{ window.localStorage.setItem(ACTIVE_GRADE_KEY, id); }catch(e){} }
+  }
+  (function initGradeStates(){
+    GRADES.g7.state = loadGradeState('g7');
+    GRADES.g8.state = loadGradeState('g8');
+    var savedGrade = 'g7';
+    try{
+      var g = window.localStorage.getItem(ACTIVE_GRADE_KEY);
+      if(g && GRADES[g]) savedGrade = g;
+    }catch(e){}
+    // 소리 설정은 급수와 상관없이 하나로 맞춘다
+    var snd = GRADES[savedGrade].state.settings.sound;
+    GRADES.g7.state.settings.sound = snd;
+    GRADES.g8.state.settings.sound = snd;
+    applyActiveGrade(savedGrade, true);
+  })();
+  var S = GRADE.state;
 
   /* =========================================================
      3. 유틸
@@ -1170,7 +1309,10 @@
   }
   function toggleSound(){
     S.settings.sound = !S.settings.sound;
-    save();
+    var snd = S.settings.sound;
+    GRADES.g7.state.settings.sound = snd;
+    GRADES.g8.state.settings.sound = snd;
+    saveGrade('g7'); saveGrade('g8');
     refreshTop();
     if(!S.settings.sound){ stopSpeech(); }
     else { sfx.tap(); }
@@ -1191,6 +1333,18 @@
     syncHomeWeekToMission();
     renderHome();
     showScreen('home');
+  }
+  function switchGrade(id){
+    if(!GRADES[id] || id === GRADE.id) return;
+    stopSpeech();
+    Q = null;
+    sfx.tap();
+    applyActiveGrade(id);
+    homeWeek = 1;
+    syncHomeWeekToMission();
+    renderHome();
+    showScreen('home');
+    toast(GRADES[id].name + ' 한자로 바꿨어요!', 1300);
   }
   function onBack(){
     sfx.tap();
@@ -1271,7 +1425,7 @@
     var hb = $('heroBadge'), ht = $('heroTitle'), hd = $('heroDesc'), hc = $('heroChars'), btn = $('heroBtn');
     if(m.kind === 'learn'){
       var cs = dayChars(m.day);
-      hb.textContent = '🎯 오늘의 미션';
+      hb.textContent = '🎯 ' + GRADE.name + ' 오늘의 미션';
       ht.textContent = weekOfDay(m.day) + '주차 · Day ' + m.day;
       hd.textContent = '새 한자 5자를 배우고 손가락으로 따라 써 봐요!';
       hc.innerHTML = cs.map(function(c){ return '<span class="hero-char' + (S.learned[c.c] ? ' on' : '') + '">' + c.c + '</span>'; }).join('');
@@ -1279,7 +1433,7 @@
       btn.onclick = function(){ sfx.tap(); openLearnForDay(m.day, 'home'); };
     } else if(m.kind === 'quiz'){
       var def = quizDef(m.id);
-      hb.textContent = '🎯 오늘의 미션';
+      hb.textContent = '🎯 ' + GRADE.name + ' 오늘의 미션';
       ht.textContent = def.label;
       hd.textContent = m.id === 'all' ? '50자 모두에서 15문제가 나와요! 도전해 볼까요?' : '배운 한자로 퀴즈를 풀어 봐요!';
       hc.innerHTML = m.id === 'all'
@@ -1289,7 +1443,7 @@
       btn.onclick = function(){ sfx.tap(); startQuiz(m.id); };
     } else {
       hb.textContent = '🏆 모험 완료!';
-      ht.textContent = '준7급 50자 마스터!';
+      ht.textContent = GRADE.name + ' 50자 마스터!';
       hd.textContent = '정말 대단해요! 한자 도감에서 다시 복습해 봐요.';
       hc.innerHTML = '<span class="hero-char on">🏆</span><span class="hero-char on">⭐</span><span class="hero-char on">👑</span>';
       btn.textContent = '도감 보기 📖';
@@ -1299,6 +1453,12 @@
     var tabs = document.querySelectorAll('#weekTabs .week-tab');
     Array.prototype.forEach.call(tabs, function(t){
       var on = Number(t.getAttribute('data-week')) === homeWeek;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var gtabs = document.querySelectorAll('#gradeTabs .grade-tab');
+    Array.prototype.forEach.call(gtabs, function(t){
+      var on = t.getAttribute('data-grade') === GRADE.id;
       t.classList.toggle('on', on);
       t.setAttribute('aria-selected', on ? 'true' : 'false');
     });
@@ -1357,7 +1517,7 @@
   function renderLearn(){
     var c = L.list[L.idx];
     if(!c) return;
-    $('learnWeekChip').textContent = weekOfDay(L.day) + '주차';
+    $('learnWeekChip').textContent = GRADE.name + ' · ' + weekOfDay(L.day) + '주차';
     $('learnTitle').textContent = 'Day ' + L.day;
     $('charSteps').innerHTML = L.list.map(function(x, i){
       var cls = 'char-step' + (i === L.idx ? ' on' : '') + (S.learned[x.c] ? ' learned' : '');
@@ -1365,12 +1525,12 @@
         (S.learned[x.c] ? '<span class="tick" aria-hidden="true">✨</span>' : '') + '</button>';
     }).join('');
     $('bigHanja').textContent = c.c;
-    $('strokeBadge').textContent = c.strokes + '획';
+    $('strokeBadge').textContent = (c.radical ? c.radical + ' · ' : '') + c.strokes + '획';
     $('hunText').textContent = c.hun;
     $('eumText').textContent = c.eum;
     var box = $('hunEumBox');
     if(box) box.classList.toggle('long', (c.hun.length + c.eum.length) > 4);
-    $('heSub').textContent = '뜻 ‘' + c.hun + '’ · 소리 ‘' + c.eum + '’';
+    $('heSub').textContent = '뜻 ‘' + c.hun + '’ · 소리 ‘' + c.eum + '’' + (c.radical ? ' · 부수 ' + c.radical : '');
     $('traceGhost').textContent = c.c;
     $('exList').innerHTML = c.ex.map(function(x){
       var word = x[0];
@@ -1618,6 +1778,7 @@
       '<div class="quiz-head">' +
         '<span class="chip">' + esc(Q.label) + '</span>' +
         '<div class="quiz-meta">' +
+          '<span class="pill">' + esc(GRADE.name) + '</span>' +
           (Q.streak >= 2 ? '<span class="pill hot">🔥 ' + Q.streak + '연속!</span>' : '') +
           '<span class="pill">⭐ ' + Q.starsEarned + '</span>' +
           '<span class="pill">' + (Q.idx + 1) + ' / ' + total + '</span>' +
@@ -1806,6 +1967,8 @@
   }
   function renderDex(){
     var lc = learnedCount();
+    var dg = $('dexGradeName');
+    if(dg) dg.textContent = GRADE.name;
     $('dexProgress').textContent = '배운 한자 ⭐ ' + lc + ' / 50';
     var html = '';
     [1, 2].forEach(function(w){
@@ -1876,12 +2039,13 @@
           '</div>' +
         '</div>' +
         '<div class="card set-card">' +
-          '<h3>📊 지금까지의 기록</h3>' +
+          '<h3>📊 지금까지의 기록 · ' + esc(GRADE.name) + '</h3>' +
           '<p class="hint">배운 한자 <b>' + lc + ' / 50</b> · 받은 별 <b>' + S.stars + '</b>개 · 따라 쓴 횟수 <b>' + tp + '</b>번 · 도장 <b>' + sc + '</b>개 · 퀴즈 기록 <b>' + qb + '</b>개</p>' +
+          '<p class="hint">급수마다 진도·별·도감이 따로 저장돼요. 홈 위의 <b>8급 복습 / 준7급 도전</b> 탭에서 바꿀 수 있어요.</p>' +
         '</div>' +
         '<div class="card set-card">' +
           '<h3>💾 백업과 복원</h3>' +
-          '<p class="hint">기록은 이 기기에만 저장돼요. 다른 기기로 옮기거나 지우기 전에 백업 파일(JSON)으로 저장해 두세요.</p>' +
+          '<p class="hint">기록은 이 기기에만 저장돼요. 백업 파일(JSON)에는 8급·준7급 기록이 함께 담겨요. 다른 기기로 옮기거나 지우기 전에 저장해 두세요.</p>' +
           '<div class="set-btns">' +
             '<button class="btn blue" id="btnExport" type="button">💾 백업 저장 (JSON)</button>' +
             '<label class="btn soft file-label">📂 백업 파일 고르기<input type="file" id="importFile" accept=".json,application/json,text/plain" hidden></label>' +
@@ -1896,13 +2060,13 @@
         '</div>' +
         '<div class="card set-card">' +
           '<h3>🧹 진행 상황 지우기</h3>' +
-          '<p class="hint">배운 한자, 별, 퀴즈 기록을 모두 지우고 처음부터 다시 시작해요. 되돌릴 수 없어요.</p>' +
-          '<button class="btn danger" id="btnReset" type="button">🧹 모두 지우기</button>' +
+          '<p class="hint">' + esc(GRADE.name) + '에서 배운 한자, 별, 퀴즈 기록을 모두 지우고 처음부터 다시 시작해요. 다른 급수 기록은 그대로 남아요. 되돌릴 수 없어요.</p>' +
+          '<button class="btn danger" id="btnReset" type="button">🧹 ' + esc(GRADE.name) + ' 모두 지우기</button>' +
         '</div>' +
         '<div class="card set-card">' +
           '<h3>💡 엄마를 위한 안내</h3>' +
-          '<p class="hint">한국어문회 준7급 신출 한자 50자 · 하루 5자 × 10일 × 2주 과정이에요.<br>' +
-          '한자 익히기 → 손가락 따라 쓰기 → 복습 퀴즈 → 주말 총정리 순서로 되어 있어요.<br>' +
+          '<p class="hint">한국어문회 <b>8급 배정 한자 50자</b>와 <b>준7급 신출 한자 50자</b>, 모두 100자를 다뤄요.<br>' +
+          '급수마다 하루 5자 × 10일 × 2주 과정이고, 한자 익히기 → 손가락 따라 쓰기 → 복습 퀴즈 → 주말 총정리 순서로 되어 있어요.<br>' +
           '진행 상황은 이 기기의 브라우저 저장소에만 저장되며, 밖으로 보내지 않아요.</p>' +
         '</div>' +
       '</div>';
@@ -1938,16 +2102,25 @@
     }
   }
 
+  function plainState(st){
+    return {
+      app: 'hanja-adventure', version: 1,
+      learned: st.learned, practice: st.practice, stars: st.stars,
+      quizBest: st.quizBest, quizCleared: st.quizCleared, settings: st.settings
+    };
+  }
   function buildBackup(){
     return {
       app: 'hanja-adventure',
-      title: '준7급 한자 대모험',
-      version: 1,
+      title: '한자 대모험 (8급·준7급)',
+      version: 2,
       savedAt: new Date().toISOString(),
-      state: {
-        app: 'hanja-adventure', version: 1,
-        learned: S.learned, practice: S.practice, stars: S.stars,
-        quizBest: S.quizBest, quizCleared: S.quizCleared, settings: S.settings
+      activeGrade: GRADE.id,
+      /* 옛 버전 앱과 호환: state 에는 준7급 기록을 담는다 */
+      state: plainState(GRADES.g7.state),
+      grades: {
+        g8: plainState(GRADES.g8.state),
+        g7: plainState(GRADES.g7.state)
       }
     };
   }
@@ -2008,8 +2181,8 @@
       });
       return;
     }
-    var st = sanitizeState(parsed);
-    if(!st){
+    var bk = extractBackup(parsed);
+    if(!bk){
       openModal({
         emoji:'🤔', title:'한자 대모험 백업이 아니에요',
         body:'이 앱에서 저장한 백업 파일(JSON)인지 확인해 주세요.',
@@ -2017,8 +2190,11 @@
       });
       return;
     }
-    var lc = 0;
-    Object.keys(st.learned).forEach(function(k){ if(CH_MAP[k]) lc++; });
+    var parts = [];
+    if(bk.g8) parts.push('8급 <b>' + Object.keys(bk.g8.learned).length + ' / 50</b>자');
+    if(bk.g7) parts.push('준7급 <b>' + Object.keys(bk.g7.learned).length + ' / 50</b>자');
+    var qn = (bk.g8 ? Object.keys(bk.g8.quizBest).length : 0) + (bk.g7 ? Object.keys(bk.g7.quizBest).length : 0);
+    var starsTotal = (bk.g8 ? bk.g8.stars : 0) + (bk.g7 ? bk.g7.stars : 0);
     var savedAtTxt = '';
     var when = parsed && (parsed.savedAt || (parsed.state && parsed.state.savedAt));
     if(when){
@@ -2029,19 +2205,41 @@
         }
       }catch(e){}
     }
+    var note = '지금 기록이 이 백업으로 바뀌어요.';
+    if(bk.g8 && !bk.g7) note = '이 백업에는 8급 기록만 들어 있어요. 8급 기록만 바뀌고 준7급 기록은 그대로 남아요.';
+    else if(!bk.g8 && bk.g7) note = '예전 백업이라 준7급 기록만 바뀌고 8급 기록은 그대로 남아요.';
     openModal({
       emoji:'📂', title:'백업을 불러올까요?',
-      body:'배운 한자 <b>' + lc + ' / 50</b>자 · 별 <b>' + st.stars + '</b>개 · 퀴즈 기록 <b>' + Object.keys(st.quizBest).length + '</b>개' + savedAtTxt +
-        '<br><br>지금 기록이 이 백업으로 바뀌어요.',
+      body:'배운 한자 · ' + parts.join(' · ') + '<br>별 <b>' + starsTotal + '</b>개 · 퀴즈 기록 <b>' + qn + '</b>개' + savedAtTxt +
+        '<br><br>' + note,
       buttons:[
         { label:'취소', cls:'soft', onClick:function(){} },
-        { label:'불러오기', cls:'green', onClick:function(){ applyImported(st); } }
+        { label:'불러오기', cls:'green', onClick:function(){ applyImported(bk); } }
       ]
     });
   }
-  function applyImported(st){
-    S = st;
-    save();
+  function extractBackup(parsed){
+    if(!parsed || typeof parsed !== 'object') return null;
+    var g = parsed.grades;
+    if(g && typeof g === 'object' && (g.g8 || g.g7)){
+      var s8 = g.g8 ? sanitizeState({ app:'hanja-adventure', state:g.g8 }, GRADES.g8.built.map) : null;
+      var s7 = g.g7 ? sanitizeState({ app:'hanja-adventure', state:g.g7 }, GRADES.g7.built.map) : null;
+      if(!s8 && !s7) return null;
+      return { g8:s8, g7:s7 };
+    }
+    /* 예전(준7급 전용) 백업: state 하나만 들어 있다 */
+    var legacy = sanitizeState(parsed, GRADES.g7.built.map);
+    if(legacy) return { g8:null, g7:legacy };
+    return null;
+  }
+  function applyImported(bk){
+    if(bk.g8) GRADES.g8.state = bk.g8;
+    if(bk.g7) GRADES.g7.state = bk.g7;
+    var snd = GRADE.state.settings.sound;
+    GRADES.g7.state.settings.sound = snd;
+    GRADES.g8.state.settings.sound = snd;
+    S = GRADE.state;
+    saveGrade('g8'); saveGrade('g7');
     refreshTop();
     renderSettings();
     toast('백업을 불러왔어요! 🎉', 1800);
@@ -2050,7 +2248,7 @@
   function confirmReset(){
     openModal({
       emoji:'🧹', title:'정말 처음부터 다시 할까요?',
-      body:'배운 한자 <b>' + learnedCount() + '자</b>, 별 <b>' + S.stars + '개</b>, 퀴즈 기록이 모두 사라져요.<br>되돌릴 수 없어요!',
+      body:esc(GRADE.name) + '에서 배운 한자 <b>' + learnedCount() + '자</b>, 별 <b>' + S.stars + '개</b>, 퀴즈 기록이 모두 사라져요.<br>다른 급수 기록은 그대로 남아요. 되돌릴 수 없어요!',
       buttons:[
         { label:'취소', cls:'soft', onClick:function(){} },
         { label:'네, 지울래요', cls:'danger', onClick:doReset }
@@ -2060,12 +2258,14 @@
   }
   function doReset(){
     var sound = S.settings.sound;
-    S = defaultState();
-    S.settings.sound = sound;
+    var fresh = defaultState();
+    fresh.settings.sound = sound;
+    GRADE.state = fresh;
+    S = fresh;
     save();
     refreshTop();
     renderSettings();
-    toast('처음부터 다시 시작해요! 🌱', 1800);
+    toast(GRADE.name + ' 기록을 처음부터 다시 시작해요! 🌱', 1800);
   }
 
   /* =========================================================
@@ -2085,6 +2285,11 @@
     homeWeek = w;
     sfx.tap();
     renderHome();
+  });
+  $('gradeTabs').addEventListener('click', function(e){
+    var t = e.target.closest('.grade-tab');
+    if(!t) return;
+    switchGrade(t.getAttribute('data-grade'));
   });
 
   $('dayGrid').addEventListener('click', function(e){
@@ -2188,9 +2393,13 @@
 
   /* 테스트용 아주 작은 내부 노출(화면에는 영향 없음) */
   window.__HANJA_APP__ = {
-    chars: CHARS,
+    get chars(){ return CHARS; },
+    get grades(){ return { g8: GRADES.g8.built.chars, g7: GRADES.g7.built.chars }; },
+    getActiveGrade: function(){ return GRADE.id; },
+    getStates: function(){ return { active: GRADE.id, g8: GRADES.g8.state, g7: GRADES.g7.state }; },
+    switchGrade: function(id){ switchGrade(id); },
     getState: function(){ return S; },
-    setState: function(st){ var clean = sanitizeState(st); if(clean){ S = clean; save(); refreshTop(); } return !!clean; }
+    setState: function(st){ var clean = sanitizeState(st, CH_MAP); if(clean){ GRADE.state = clean; S = clean; save(); refreshTop(); } return !!clean; }
   };
 })();
 </script>
