@@ -178,6 +178,7 @@
     <div class="speed-group" role="group" aria-label="노래 속도">
       <button type="button" class="speed-btn" data-speed="0.75" aria-pressed="false">🐢 느리게 0.75x</button>
       <button type="button" class="speed-btn on" data-speed="1" aria-pressed="true">🐰 보통 1.0x</button>
+      <button type="button" class="speed-btn" data-speed="1.25" aria-pressed="false">🚀 빠르게 1.25x</button>
     </div>
     <div class="play-group">
       <button type="button" class="play-btn" id="btnPlay">▶ 전체 파닉스 송 듣기</button>
@@ -242,7 +243,43 @@
   var speedBtns = document.querySelectorAll('.speed-btn');
 
   var speechOK = (typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined');
-  if (!speechOK) noSpeechNote.hidden = false;
+  /* ===================== 사람 목소리 오디오 ===================== */
+  var SONG_SRC = './phonics-song-full.mp3';
+  var CARDS_SRC = './phonics-cards.mp3';
+  var CARD_AUDIO_TS = [[0.250,2.800],[3.050,5.900],[6.150,8.330],[8.580,11.110],[11.360,14.150],[14.400,17.020],[17.270,19.610],[19.860,22.230],[22.480,25.390],[25.640,28.300],[28.550,31.030],[31.280,34.090],[34.340,37.220],[37.470,40.150],[40.400,43.260],[43.510,46.020],[46.270,49.210],[49.460,52.120],[52.370,55.500],[55.750,58.370],[58.620,61.630],[61.880,65.120],[65.370,68.400],[68.650,71.800],[72.050,74.620],[74.870,77.530]];
+  var songAudio = null, cardAudio = null;
+  var songAudioOK = true, cardsAudioOK = true;
+  var audioUsing = false;
+  var cardAudioTimer = null, cardAudioEnd = 0, cardAudioIndex = -1;
+
+  function updateNoSpeechNote(){
+    noSpeechNote.hidden = (songAudioOK && cardsAudioOK) || speechOK;
+  }
+  try {
+    if (typeof window.Audio === 'undefined') throw new Error('no Audio');
+    songAudio = new Audio(SONG_SRC);
+    songAudio.preload = 'auto';
+    songAudio.addEventListener('error', function(){
+      var wasPlaying = audioUsing && songState === 'playing';
+      songAudioOK = false;
+      audioUsing = false;
+      updateNoSpeechNote();
+      if (songState !== 'idle') {
+        songState = 'idle';
+        updateTransportUI();
+        updateProgress(false);
+        if (wasPlaying && speechOK) startTTSong();
+      }
+    });
+    songAudio.addEventListener('ended', function(){ if (audioUsing && songState !== 'idle') finishSong(); });
+    songAudio.addEventListener('timeupdate', function(){ onSongTimeUpdate(); });
+    cardAudio = new Audio(CARDS_SRC);
+    cardAudio.preload = 'auto';
+    cardAudio.addEventListener('error', function(){ cardsAudioOK = false; updateNoSpeechNote(); });
+    cardAudio.addEventListener('timeupdate', function(){ onCardTimeUpdate(); });
+    cardAudio.addEventListener('ended', function(){ if (cardAudioIndex >= 0) stopCardAudio(); });
+  } catch(e){ songAudioOK = false; cardsAudioOK = false; }
+  updateNoSpeechNote();
 
   function renderSound(){
     btnSound.textContent = soundOn ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
@@ -401,6 +438,7 @@
   var songIndex = 0;
   var stepTimer = null;
   var cardHighlightTimer = null;
+  var lastFinished = false;
 
   function clearCardHighlight(){
     for (var i = 0; i < cardEls.length; i++) cardEls[i].classList.remove('playing', 'speaking');
@@ -420,6 +458,12 @@
     btnPause.textContent = songState === 'paused' ? '▶ 계속 듣기' : '⏸ 일시정지';
     btnPause.setAttribute('aria-pressed', songState === 'paused' ? 'true' : 'false');
   }
+  function fmtTime(t){
+    if (!isFinite(t) || t < 0) t = 0;
+    t = Math.floor(t);
+    var m = Math.floor(t / 60), s = t % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
   function updateProgress(finished){
     if (songState === 'idle') {
       if (finished) {
@@ -431,12 +475,26 @@
       }
       return;
     }
+    if (audioUsing && songAudio) {
+      var dur = songAudio.duration;
+      var cur = songAudio.currentTime || 0;
+      if (!isFinite(dur) || dur <= 0) {
+        progressFill.style.width = '0%';
+        progressTxt.textContent = (songState === 'paused' ? '잠깐 멈춤 · ' : '♪ ') + 'A to Z 파닉스 송';
+        return;
+      }
+      var pct = Math.min(100, cur / dur * 100);
+      progressFill.style.width = pct.toFixed(1) + '%';
+      progressTxt.textContent = (songState === 'paused' ? '잠깐 멈춤 · ' : '♪ ') + 'A to Z 파닉스 송 · ' + fmtTime(cur) + ' / ' + fmtTime(dur);
+      return;
+    }
     var L = LETTERS[songIndex];
     progressFill.style.width = ((songIndex + 1) / LETTERS.length * 100).toFixed(1) + '%';
     progressTxt.textContent = (songState === 'paused' ? '잠깐 멈춤 · ' : '지금 ') + L.letter + ' · ' + L.word + ' (' + (songIndex + 1) + ' / ' + LETTERS.length + ')';
   }
   function stepDuration(){ return Math.round(2300 / speed); }
 
+  /* ----- (폴백) 브라우저 읽어주기로 노래하기 ----- */
   function startStep(i){
     window.clearTimeout(stepTimer);
     if (i >= LETTERS.length) { finishSong(); return; }
@@ -455,11 +513,7 @@
       startStep(i + 1);
     }, stepDuration());
   }
-
-  function playSong(){
-    if (songState === 'playing') return;
-    if (songState === 'paused') { resumeSong(); return; }
-    if (!soundOn) { toast('먼저 🔊 소리를 켜 주세요!'); return; }
+  function startTTSong(){
     ensureAudio();
     songState = 'playing';
     songIndex = 0;
@@ -467,41 +521,112 @@
     startMelody();
     startStep(0);
   }
+
+  /* ----- 사람 목소리 mp3 재생 ----- */
+  function onSongTimeUpdate(){
+    if (songState === 'playing' && audioUsing) updateProgress(false);
+  }
+  function playSong(){
+    if (songState === 'playing') return;
+    if (songState === 'paused') { resumeSong(); return; }
+    if (!soundOn) { toast('먼저 🔊 소리를 켜 주세요!'); return; }
+    ensureAudio();
+    stopCardAudio();
+    if (songAudioOK && songAudio) {
+      audioUsing = true;
+      songState = 'playing';
+      updateTransportUI();
+      updateProgress(false);
+      try {
+        songAudio.playbackRate = speed;
+        try { songAudio.currentTime = 0; } catch(e){}
+        var pr = songAudio.play();
+        if (pr && pr.catch) pr.catch(function(err){
+          if (err && err.name === 'AbortError') return;
+          if (!audioUsing || songState !== 'playing') return;
+          if (err && err.name === 'NotSupportedError') songAudioOK = false;
+          updateNoSpeechNote();
+          audioUsing = false;
+          songState = 'idle';
+          startTTSong();
+        });
+      } catch(e){
+        songAudioOK = false;
+        audioUsing = false;
+        songState = 'idle';
+        startTTSong();
+      }
+    } else {
+      audioUsing = false;
+      startTTSong();
+    }
+  }
   function pauseSong(){
     if (songState !== 'playing') return;
     songState = 'paused';
-    window.clearTimeout(stepTimer);
-    stopMelody();
-    cancelSpeech();
+    if (audioUsing && songAudio) {
+      try { songAudio.pause(); } catch(e){}
+    } else {
+      window.clearTimeout(stepTimer);
+      stopMelody();
+      cancelSpeech();
+    }
     updateTransportUI();
-    updateProgress();
+    updateProgress(false);
   }
   function resumeSong(){
     if (songState !== 'paused') return;
     if (!soundOn) { toast('먼저 🔊 소리를 켜 주세요!'); return; }
     ensureAudio();
+    if (audioUsing && songAudio && songAudioOK) {
+      songState = 'playing';
+      updateTransportUI();
+      try {
+        songAudio.playbackRate = speed;
+        var pr = songAudio.play();
+        if (pr && pr.catch) pr.catch(function(err){
+          if (err && err.name === 'AbortError') return;
+          if (err && err.name === 'NotSupportedError') songAudioOK = false;
+          updateNoSpeechNote();
+          audioUsing = false;
+          songState = 'idle';
+          updateTransportUI();
+          updateProgress(false);
+        });
+      } catch(e){
+        songAudioOK = false;
+        audioUsing = false;
+        songState = 'idle';
+        updateTransportUI();
+        updateProgress(false);
+      }
+      updateProgress(false);
+      return;
+    }
     songState = 'playing';
     updateTransportUI();
     startMelody();
     startStep(songIndex);
   }
   function stopSong(){
-    if (songState === 'idle') return;
     songState = 'idle';
     window.clearTimeout(stepTimer);
     stopMelody();
     cancelSpeech();
+    if (songAudio) { try { songAudio.pause(); songAudio.currentTime = 0; } catch(e){} }
+    audioUsing = false;
     clearCardHighlight();
     songIndex = 0;
     updateTransportUI();
     updateProgress(false);
   }
-  var lastFinished = false;
   function finishSong(){
     songState = 'idle';
     window.clearTimeout(stepTimer);
     stopMelody();
     cancelSpeech();
+    if (songAudio) { try { songAudio.pause(); } catch(e){} }
+    audioUsing = false;
     clearCardHighlight();
     songIndex = 0;
     updateTransportUI();
@@ -512,6 +637,64 @@
   }
 
   /* ===================== 카드 탭: 그 알파벳만 듣기 ===================== */
+  function stopCardAudio(keepHighlight){
+    window.clearTimeout(cardAudioTimer);
+    cardAudioTimer = null;
+    if (cardAudio && !cardAudio.paused) { try { cardAudio.pause(); } catch(e){} }
+    cardAudioIndex = -1;
+    if (!keepHighlight) {
+      window.clearTimeout(cardHighlightTimer);
+      clearCardHighlight();
+    }
+  }
+  function onCardTimeUpdate(){
+    if (cardAudioIndex < 0 || !cardAudio) return;
+    if (!cardAudio.paused && cardAudio.currentTime >= cardAudioEnd) stopCardAudio();
+  }
+  function startCardAudio(i){
+    if (!cardsAudioOK || !cardAudio || !CARD_AUDIO_TS[i]) return false;
+    stopCardAudio(true);
+    var ts = CARD_AUDIO_TS[i];
+    var realStart = Math.max(0, ts[0] - 0.04);
+    var realEnd = ts[1] + 0.07;
+    cardAudioIndex = i;
+    cardAudioEnd = realEnd;
+    try {
+      cardAudio.playbackRate = speed;
+      try { cardAudio.currentTime = realStart; } catch(e){}
+      var pr = cardAudio.play();
+      if (pr && pr.catch) pr.catch(function(err){
+        if (cardAudioIndex !== i) return;
+        if (err && err.name === 'AbortError') return;
+        if (err && err.name === 'NotSupportedError') cardsAudioOK = false;
+        updateNoSpeechNote();
+        stopCardAudio(true);
+        speakCardTTS(i);
+      });
+    } catch(e){
+      cardsAudioOK = false;
+      updateNoSpeechNote();
+      cardAudioIndex = -1;
+      return false;
+    }
+    var ms = (realEnd - realStart) / speed * 1000;
+    cardAudioTimer = window.setTimeout(function(){ if (cardAudioIndex === i) stopCardAudio(); }, ms + 160);
+    return true;
+  }
+  function speakCardTTS(i){
+    var L = LETTERS[i];
+    var r = speed;
+    speakSeq([
+      { text: L.letter, lang: 'en-US', rate: 0.95 * r, pitch: 1.15 },
+      { text: L.say,    lang: 'en-US', rate: 0.85 * r, pitch: 1.1 },
+      { text: L.word,   lang: 'en-US', rate: 0.9 * r,  pitch: 1.1 },
+      { text: L.ko,     lang: 'ko-KR', rate: 0.95,     pitch: 1.05 }
+    ], { onDone: function(){
+      cardHighlightTimer = window.setTimeout(function(){
+        if (songState === 'idle' && cardAudioIndex < 0) clearCardHighlight();
+      }, 350);
+    }});
+  }
   function onCardTap(i){
     ensureAudio();
     if (songState !== 'idle') {
@@ -520,9 +703,12 @@
       window.clearTimeout(stepTimer);
       stopMelody();
       cancelSpeech();
+      if (songAudio) { try { songAudio.pause(); songAudio.currentTime = 0; } catch(e){} }
+      audioUsing = false;
       updateTransportUI();
       updateProgress(false);
     }
+    stopCardAudio();
     window.clearTimeout(cardHighlightTimer);
     var L = LETTERS[i];
     highlight(i, 'speaking');
@@ -534,21 +720,12 @@
       return;
     }
     sfxDing();
-    var r = speed;
-    speakSeq([
-      { text: L.letter, lang: 'en-US', rate: 0.95 * r, pitch: 1.15 },
-      { text: L.say,    lang: 'en-US', rate: 0.85 * r, pitch: 1.1 },
-      { text: L.word,   lang: 'en-US', rate: 0.9 * r,  pitch: 1.1 },
-      { text: L.ko,     lang: 'ko-KR', rate: 0.95,     pitch: 1.05 }
-    ], { onDone: function(){
-      cardHighlightTimer = window.setTimeout(function(){
-        if (songState === 'idle') clearCardHighlight();
-      }, 350);
-    }});
+    if (startCardAudio(i)) return;
+    speakCardTTS(i);
   }
 
   /* ===================== 버튼 연결 ===================== */
-  btnPlay.addEventListener('click', function(){ ensureAudio(); playSong(); });
+  btnPlay.addEventListener('click', function(){ playSong(); });
   btnPause.addEventListener('click', function(){
     if (songState === 'playing') pauseSong();
     else if (songState === 'paused') resumeSong();
@@ -568,9 +745,21 @@
           speedBtns[j].setAttribute('aria-pressed', on ? 'true' : 'false');
         }
         sfxDing();
-        /* 노래 부르는 중이면 새 속도로 지금 알파벳부터 다시 이어가요 */
-        if (songState === 'playing') { startMelody(); startStep(songIndex); }
-        else if (songState === 'idle' && cardEls[songIndex]) { /* 대기 */ }
+        if (songState === 'playing') {
+          if (audioUsing && songAudio) {
+            try { songAudio.playbackRate = speed; } catch(e){}
+            updateProgress(false);
+          } else {
+            startMelody(); startStep(songIndex);
+          }
+        }
+        if (cardAudio && !cardAudio.paused && cardAudioIndex >= 0) {
+          try { cardAudio.playbackRate = speed; } catch(e){}
+          window.clearTimeout(cardAudioTimer);
+          var rem = Math.max(0.2, (cardAudioEnd - cardAudio.currentTime) / speed) * 1000;
+          var idxNow = cardAudioIndex;
+          cardAudioTimer = window.setTimeout(function(){ if (cardAudioIndex === idxNow) stopCardAudio(); }, rem + 160);
+        }
       });
     })(speedBtns[s]);
   }
@@ -580,6 +769,7 @@
     writeStore(SOUND_KEY, soundOn ? '1' : '0');
     if (!soundOn) {
       stopSong();
+      stopCardAudio();
       cancelSpeech();
       clearCardHighlight();
     } else {
@@ -606,9 +796,13 @@
     if (document.hidden) {
       cancelSpeech();
       if (songState === 'playing') pauseSong();
+      stopCardAudio();
     }
   });
-  window.addEventListener('pagehide', function(){ cancelSpeech(); stopMelody(); });
+  window.addEventListener('pagehide', function(){
+    cancelSpeech(); stopMelody(); stopCardAudio();
+    if (songAudio) { try { songAudio.pause(); } catch(e){} }
+  });
 
   /* ===================== 시작 ===================== */
   renderSound();

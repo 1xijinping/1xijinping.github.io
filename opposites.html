@@ -276,6 +276,13 @@
     { a:{en:'Same', ko:'같은', emoji:'👯', ex:'The twins look the same.', exKo:'쌍둥이는 서로 같아 보여요.'}, b:{en:'Different', ko:'다른', emoji:'🐶🐱', ex:'The dog and cat are different.', exKo:'강아지와 고양이는 달라요.'} }
   ];
 
+  /* 카드마다 오디오 클립 번호 붙이기 (a=i*2, b=i*2+1) */
+  PAIRS.forEach(function(p, i){ p.a.clip = i * 2; p.b.clip = i * 2 + 1; });
+
+  /* ===================== 반대말 사람 목소리 타임스탬프 ===================== */
+  var VOICE_SRC = './opposites-voice.mp3';
+  var VOICE_TS = [[0.250,6.460],[6.710,11.610],[11.860,16.620],[16.870,22.070],[22.320,27.910],[28.160,35.730],[35.980,41.960],[42.210,49.170],[49.420,55.730],[55.980,61.590],[61.840,66.880],[67.130,72.300],[72.550,77.500],[77.750,82.900],[83.150,88.730],[88.980,93.860],[94.110,99.570],[99.820,105.550],[105.800,111.650],[111.900,118.160],[118.410,124.590],[124.840,130.700],[130.950,136.920],[137.170,143.340],[143.590,148.330],[148.580,154.300],[154.550,159.390],[159.640,165.610],[165.860,172.160],[172.410,177.370],[177.620,183.220],[183.470,189.860],[190.110,196.760],[197.010,202.700],[202.950,208.680],[208.930,214.500],[214.750,220.910],[221.160,226.730],[226.980,231.560],[231.810,236.850],[237.100,241.230],[241.480,246.480],[246.730,251.800],[252.050,257.310],[257.560,261.340],[261.590,265.660],[265.910,270.230],[270.480,275.190],[275.440,282.090],[282.340,287.580],[287.830,293.300],[293.550,299.580],[299.830,305.700],[305.950,313.050],[313.300,318.800],[319.050,324.530],[324.780,330.090],[330.340,336.280],[336.530,342.980],[343.230,350.740]];
+
   /* ===================== 저장 ===================== */
   var STAR_KEY = 'kids.opposites.stars.v1';
   var SOUND_KEY = 'kids.opposites.sound.v1';
@@ -321,6 +328,94 @@
       fanfare: function(){ [523.25, 659.25, 783.99, 1046.5].forEach(function(f, i){ tone(f, i * 0.085, 0.26, 'triangle', 0.18); }); }
     };
   })();
+
+  /* ===================== 반대말 사람 목소리 재생 ===================== */
+  var voiceAudio = null, voiceAudioOK = true;
+  var voiceToken = 0, voiceTimer = null, voiceEnd = 0, voiceAdvance = null;
+
+  function initVoiceAudio(){
+    try {
+      if (typeof window.Audio === 'undefined') throw new Error('no Audio');
+      voiceAudio = new Audio(VOICE_SRC);
+      voiceAudio.preload = 'auto';
+      voiceAudio.addEventListener('error', function(){ voiceAudioOK = false; });
+      voiceAudio.addEventListener('timeupdate', function(){
+        if (voiceAdvance && voiceAudio && !voiceAudio.paused && voiceEnd > 0 && voiceAudio.currentTime >= voiceEnd) voiceReachEnd();
+      });
+      voiceAudio.addEventListener('ended', function(){ if (voiceAdvance) voiceReachEnd(); });
+    } catch(e){ voiceAudioOK = false; }
+  }
+  function stopVoice(){
+    voiceToken++;
+    voiceAdvance = null;
+    if (voiceTimer) { window.clearTimeout(voiceTimer); voiceTimer = null; }
+    voiceEnd = 0;
+    if (voiceAudio && !voiceAudio.paused) { try { voiceAudio.pause(); } catch(e){} }
+  }
+  function voiceReachEnd(){
+    if (!voiceAdvance) return;
+    var fn = voiceAdvance;
+    voiceAdvance = null;
+    if (voiceTimer) { window.clearTimeout(voiceTimer); voiceTimer = null; }
+    voiceEnd = 0;
+    if (voiceAudio && !voiceAudio.paused) { try { voiceAudio.pause(); } catch(e){} }
+    try { fn(); } catch(e){}
+  }
+  function clipMs(id){
+    var t = VOICE_TS[id];
+    return t ? (t[1] - t[0]) * 1000 + 300 : 0;
+  }
+  function playVoiceClips(ids, onDone, onFail){
+    stopVoice();
+    var token = voiceToken;
+    var queue = ids.slice();
+    function failed(){
+      voiceAdvance = null;
+      if (voiceTimer) { window.clearTimeout(voiceTimer); voiceTimer = null; }
+      voiceEnd = 0;
+      if (voiceAudio && !voiceAudio.paused) { try { voiceAudio.pause(); } catch(e){} }
+      if (onFail) { try { onFail(); } catch(e){} }
+      else if (onDone) { try { onDone(); } catch(e){} }
+    }
+    function playNext(){
+      if (token !== voiceToken) return;
+      if (!queue.length) {
+        voiceAdvance = null;
+        if (onDone) { try { onDone(); } catch(e){} }
+        return;
+      }
+      if (!voiceAudioOK || !voiceAudio) { failed(); return; }
+      var id = queue.shift();
+      var ts = VOICE_TS[id];
+      if (!ts) { playNext(); return; }
+      var rs = Math.max(0, ts[0] - 0.04);
+      var re = ts[1] + 0.07;
+      voiceEnd = re;
+      voiceAdvance = playNext;
+      try {
+        try { voiceAudio.currentTime = rs; } catch(e){}
+        var pr = voiceAudio.play();
+        if (pr && pr.catch) pr.catch(function(err){
+          if (token !== voiceToken) return;
+          if (err && err.name === 'AbortError') return;
+          voiceAudioOK = false;
+          failed();
+        });
+      } catch(e){
+        voiceAudioOK = false;
+        failed();
+        return;
+      }
+      var wait = Math.max(120, (re - rs) * 1000 + 140);
+      voiceTimer = window.setTimeout(function tick(){
+        if (token !== voiceToken || voiceAdvance !== playNext) return;
+        if (!voiceAudio || voiceAudio.paused) return;
+        if (voiceAudio.currentTime >= voiceEnd - 0.02) { voiceReachEnd(); return; }
+        voiceTimer = window.setTimeout(tick, 100);
+      }, wait);
+    }
+    playNext();
+  }
 
   /* ===================== 말하기 (Web Speech API) ===================== */
   var speechOK = (typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined');
@@ -416,7 +511,7 @@
   elSound.addEventListener('click', function(){
     soundOn = !soundOn;
     writeStore(SOUND_KEY, soundOn ? '1' : '0');
-    if (!soundOn) stopSpeaking();
+    if (!soundOn) { stopSpeaking(); stopVoice(); clearSpeaking(); }
     else { SFX.unlock(); SFX.pop(); }
     renderSound();
   });
@@ -443,6 +538,8 @@
     el.appendChild(e); el.appendChild(en); el.appendChild(ko); el.appendChild(ex); el.appendChild(exko);
   }
   function renderPair(){
+    stopVoice();
+    stopSpeaking();
     var p = PAIRS[cardIndex];
     fillCard(cardA, p.a, 'a');
     fillCard(cardB, p.b, 'b');
@@ -470,12 +567,17 @@
       var w = which === 'a' ? p.a : p.b;
       SFX.pop();
       clearSpeaking();
+      stopSpeaking();
+      stopVoice();
       if (!soundOn) return;
       el.classList.add('speaking');
       speakingCard = el;
-      speakWord(w, function(){
-        if (speakingCard === el) clearSpeaking();
-      });
+      var done = function(){ if (speakingCard === el) clearSpeaking(); };
+      if (voiceAudioOK && voiceAudio) {
+        playVoiceClips([w.clip], done, function(){ speakWord(w, done); });
+      } else {
+        speakWord(w, done);
+      }
     });
   }
   setupCardTap(cardA, 'a');
@@ -573,6 +675,7 @@
       optsEl.appendChild(b);
     });
     stopSpeaking();
+    stopVoice();
   }
   function makeCandidate(candidates){
     var c = candidates[Math.floor(Math.random() * candidates.length)];
@@ -614,13 +717,22 @@
       feedbackEl.classList.remove('bad');
       feedbackEl.innerHTML = '정답! ' + prompt.en + ' ↔ ' + answer.en + ' — ' + answer.ko + '<small>' + answer.ex + ' / ' + answer.exKo + '</small>';
       var cq = currentQ;
+      var waitMs = 2600;
       if (soundOn) {
-        speakSeq([
-          { text: 'Great! ' + answer.en + '. ' + answer.ex, lang: 'en-US', rate: 0.88 },
-          { text: answer.ko + '. ' + answer.exKo, lang: 'ko-KR', rate: 0.95 }
-        ]);
+        var ttsFallback = function(){
+          speakSeq([
+            { text: 'Great! ' + answer.en + '. ' + answer.ex, lang: 'en-US', rate: 0.88 },
+            { text: answer.ko + '. ' + answer.exKo, lang: 'ko-KR', rate: 0.95 }
+          ]);
+        };
+        if (voiceAudioOK && voiceAudio) {
+          waitMs = Math.max(2600, clipMs(answer.clip) + 900);
+          playVoiceClips([answer.clip], null, ttsFallback);
+        } else {
+          ttsFallback();
+        }
       }
-      quizTimer = window.setTimeout(function(){ if (cq === currentQ) newQuestion(); }, 2600);
+      quizTimer = window.setTimeout(function(){ if (cq === currentQ) newQuestion(); }, waitMs);
     } else {
       btn.classList.add('wrong');
       btn.disabled = true;
@@ -644,6 +756,7 @@
     tabCards.setAttribute('aria-selected', isQuiz ? 'false' : 'true');
     tabQuiz.setAttribute('aria-selected', isQuiz ? 'true' : 'false');
     stopSpeaking();
+    stopVoice();
     clearSpeaking();
     if (isQuiz) {
       quizStarsThisRound = 0;
@@ -657,9 +770,10 @@
   tabQuiz.addEventListener('click', function(){ SFX.pop(); quizStarsThisRound = 0; setMode('quiz'); });
 
   /* ===================== 시작 ===================== */
+  initVoiceAudio();
   renderPair();
-  document.addEventListener('visibilitychange', function(){ if (document.hidden) { stopSpeaking(); clearSpeaking(); } });
-  window.addEventListener('pagehide', stopSpeaking);
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) { stopSpeaking(); stopVoice(); clearSpeaking(); } });
+  window.addEventListener('pagehide', function(){ stopSpeaking(); stopVoice(); });
 })();
 </script>
 </body>
