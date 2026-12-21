@@ -531,6 +531,70 @@
   .ctabs button.on .ti{filter:drop-shadow(0 0 8px rgba(169,155,255,.55))}
   .cvpane{display:none}
   .cvpane.on{display:block}
+
+  /* ---------- 월별기록 (2026 달력 템플릿) ---------- */
+  .mn-wrap{
+    position:relative;border-radius:16px;overflow:hidden;background:#111;
+    box-shadow:0 18px 44px rgba(0,0,0,.55);display:block;
+  }
+  .mn-wrap canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+  .mn-wrap .hint{
+    position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
+    background:rgba(8,9,12,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    color:#dfe4ee;font-size:11.5px;font-weight:600;
+    padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.1);
+    pointer-events:none;white-space:normal;text-align:center;line-height:1.35;width:max-content;max-width:92%;transition:opacity .3s;
+  }
+  #monthView .body{height:34dvh;max-height:none}
+  .mtabs{display:flex;padding:8px 10px 4px;gap:4px}
+  .mtabs button{
+    flex:1;height:42px;border-radius:12px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:2px;
+    color:var(--sub);font-size:11px;font-weight:700;letter-spacing:-.1px;
+  }
+  .mtabs button.on{color:var(--txt);background:var(--panel2)}
+  .mtabs button .ti{width:20px;height:20px;display:block}
+  .mtabs button .ti svg{width:20px;height:20px;display:block;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .mtabs button.on .ti{filter:drop-shadow(0 0 8px rgba(169,155,255,.55))}
+  .mnpane{display:none}
+  .mnpane.on{display:block}
+  .mnthemes{display:flex;gap:7px;flex:1}
+  .mnthemes button{
+    flex:1;height:40px;border-radius:11px;background:var(--panel2);border:1.5px solid var(--line);
+    color:var(--sub);font-size:12px;font-weight:800;letter-spacing:-.2px;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .mnthemes button i{width:15px;height:15px;border-radius:50%;display:block;border:1px solid rgba(255,255,255,.24);flex:0 0 auto}
+  .mnthemes button.on{border-color:var(--acc);background:rgba(169,155,255,.13);color:#fff}
+  .mnslots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;margin-top:10px;padding:3px 2px 0}
+  .mnslot{position:relative;min-width:0}
+  .mnslot-btn{
+    position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:10px;overflow:hidden;
+    background:var(--panel2) center/cover no-repeat;border:1.5px dashed #3b4155;
+  }
+  .mnslot.has .mnslot-btn{border-style:solid;border-color:rgba(255,255,255,.16)}
+  .mnslot-btn .mlab{
+    position:absolute;left:4px;top:4px;font-size:9.5px;font-weight:800;letter-spacing:.1px;line-height:1.2;
+    color:#fff;background:rgba(10,11,16,.62);border-radius:6px;padding:2px 5px;
+  }
+  .mnslot-btn .mplus{position:absolute;inset:0;display:grid;place-items:center;font-size:19px;font-weight:400;color:var(--sub2);line-height:1}
+  .mnslot.has .mnslot-btn .mplus{display:none}
+  .mnslot-x{
+    position:absolute;right:-5px;top:-5px;width:20px;height:20px;border-radius:50%;display:none;place-items:center;
+    background:#2f3447;border:1px solid rgba(255,255,255,.18);color:#fff;z-index:2;
+  }
+  .mnslot.has .mnslot-x{display:grid}
+  .mnslot-x svg{width:9px;height:9px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round}
+
+  @media (max-width:420px){
+    .modes{gap:4px;padding:0 10px 8px}
+    .modes button{font-size:12px;gap:4px;padding:0 3px;white-space:nowrap;min-width:0}
+    .modes button .em{font-size:13px}
+  }
+  @media (max-width:360px){
+    .modes button{font-size:11px;gap:3px;letter-spacing:-.3px}
+    .modes button .em{font-size:11px}
+  }
 </style>
 </head>
 <body>
@@ -544,6 +608,7 @@
   <button data-mode="edit" class="on"><span class="em">📷</span>사진 편집</button>
   <button data-mode="card"><span class="em">📰</span>카드뉴스</button>
   <button data-mode="cmp"><span class="em">🪞</span>겹쳐보기</button>
+  <button data-mode="month"><span class="em">📅</span>월별기록</button>
 </nav>
 
 <main class="modeview" id="editView">
@@ -1083,11 +1148,94 @@
 
 </main>
 
+<!-- ============ 월별기록 (2026) ============ -->
+<main class="modeview" id="monthView" hidden>
+
+  <div class="stage" id="mnStage">
+    <div class="mn-wrap" id="mnWrap">
+      <canvas id="mnCanvas" width="1080" height="1920" aria-label="월별 기록 미리보기"></canvas>
+      <div class="hint" id="mnHint">달 칸을 누르면 그 달 사진을 골라요</div>
+    </div>
+  </div>
+
+  <section class="panel">
+    <nav class="mtabs">
+      <button data-mtab="tpl" class="on"><span class="ti"><svg viewBox="0 0 24 24"><rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.4"/><path d="M7.2 9.2h9.6"/><path d="M7.2 13.2h5.6"/></svg></span><span>템플릿</span></button>
+      <button data-mtab="photo"><span class="ti"><svg viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="7.2" height="7.2" rx="1.6"/><rect x="13.6" y="3.2" width="7.2" height="7.2" rx="1.6"/><rect x="3.2" y="13.6" width="7.2" height="7.2" rx="1.6"/><rect x="13.6" y="13.6" width="7.2" height="7.2" rx="1.6"/></svg></span><span>사진</span></button>
+      <button data-mtab="out"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 3.2v11.2"/><path d="m7.4 10.3 4.6 4.6 4.6-4.6"/><path d="M4.2 17.6v1.4a1.8 1.8 0 0 0 1.8 1.8h12a1.8 1.8 0 0 0 1.8-1.8v-1.4"/></svg></span><span>저장</span></button>
+    </nav>
+
+    <div class="body">
+      <!-- 템플릿 -->
+      <div class="mnpane on" data-mnpane="tpl">
+        <div class="row">
+          <span class="lbl">제목</span>
+          <input class="field" id="mnTitle" type="text" maxlength="26" value="우리가족 사랑해 2026" placeholder="제목을 적어 주세요" aria-label="템플릿 제목">
+        </div>
+        <div class="row">
+          <span class="lbl">배경</span>
+          <div class="mnthemes" id="mnThemes">
+            <button data-theme="black" class="on"><i style="background:#111111"></i>블랙</button>
+            <button data-theme="cream"><i style="background:#FAF6EF"></i>크림</button>
+            <button data-theme="white"><i style="background:#FFFFFF"></i>화이트</button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="lbl">달 이름</span>
+          <div class="seg small" data-mseg="label">
+            <button data-val="en" class="on">영문 (Jan~Dec)</button>
+            <button data-val="ko">한글 (1월~12월)</button>
+          </div>
+        </div>
+        <p class="note">💡 제목을 바꾸면 미리보기에 바로 반영돼요. 사진은 ‘사진’ 탭에서 채워요.</p>
+      </div>
+
+      <!-- 사진 -->
+      <div class="mnpane" data-mnpane="photo">
+        <div class="btnrow" style="margin-top:4px">
+          <button class="btn primary sm" id="mnFillAll"><svg viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="3"/><circle cx="8.6" cy="8.6" r="1.7"/><path d="m4.4 17.4 4.3-4.3a1.6 1.6 0 0 1 2.3 0l5.2 5.2"/></svg> 여러 장 한꺼번에 채우기</button>
+        </div>
+        <div class="mnslots" id="mnSlots"></div>
+        <div class="btnrow">
+          <button class="btn sm ghost" id="mnClearAll"><svg viewBox="0 0 24 24"><path d="M4.2 6.6h15.6"/><path d="M9.2 6.6V4.6a1.4 1.4 0 0 1 1.4-1.4h2.8a1.4 1.4 0 0 1 1.4 1.4v2"/><path d="M6.4 6.6 7.3 19a1.6 1.6 0 0 0 1.6 1.5h6.2a1.6 1.6 0 0 0 1.6-1.5l.9-12.4"/></svg> 전체 비우기</button>
+        </div>
+        <p class="note">💡 빈 칸은 1월부터 차례대로 채워져요. 칸을 누르면 그 달 사진을 넣거나 바꾸고, 채운 칸의 ×를 누르면 빼요.</p>
+      </div>
+
+      <!-- 저장 -->
+      <div class="mnpane" data-mnpane="out">
+        <div class="row">
+          <span class="lbl">형식</span>
+          <div class="seg small" data-mseg="fmt">
+            <button data-val="jpeg" class="on">JPG</button>
+            <button data-val="png">PNG</button>
+          </div>
+        </div>
+        <div class="outsum">
+          <span>결과</span>
+          <b id="mnInfo">1080 × 1920 · JPG · 0/12달</b>
+        </div>
+        <div class="btnrow">
+          <button class="btn sm" id="mnPreview">▶ 릴스 미리보기</button>
+        </div>
+        <div class="btnrow">
+          <button class="btn primary sm" id="mnSaveImg">🖼️ 이미지로 저장</button>
+          <button class="btn sm" id="mnSaveVid">🎬 릴스 영상 저장</button>
+        </div>
+        <p class="note">💡 릴스 영상은 6초 · 소리 없음 · 1080×1920 세로예요. 사진은 폰 안에서만 처리되고 EXIF 없이 저장돼요.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
 <div class="toast" id="toast"></div>
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
 <input type="file" id="cnFile" accept="image/*" hidden>
 <input type="file" id="cmpBeforeInput" accept="image/*" hidden>
 <input type="file" id="cmpAfterInput" accept="image/*" hidden>
+<input type="file" id="mnSingle" accept="image/*" hidden>
+<input type="file" id="mnMulti" accept="image/*" multiple hidden>
 
 <script>
 (function () {
@@ -3638,12 +3786,16 @@
   function setMode(m) {
     var card = (m === 'card');
     var cmp = (m === 'cmp');
+    var month = (m === 'month');
     var cmpViewEl = q('#cmpView');
-    editView.hidden = card || cmp;
+    var monthViewEl = q('#monthView');
+    editView.hidden = card || cmp || month;
     cardView.hidden = !card;
     if (cmpViewEl) cmpViewEl.hidden = !cmp;
+    if (monthViewEl) monthViewEl.hidden = !month;
     document.body.classList.toggle('cnmode', card);
     document.body.classList.toggle('cmpmode', cmp);
+    document.body.classList.toggle('mnmode', month);
     qa('#modes button').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === m); });
     if (card) {
       render();
@@ -3651,6 +3803,8 @@
       setTimeout(function () { render(); fitPreview(); }, 260);
     } else if (cmp) {
       window.dispatchEvent(new Event('cmp:show'));
+    } else if (month) {
+      window.dispatchEvent(new Event('month:show'));
     } else {
       window.dispatchEvent(new Event('resize'));
     }
@@ -4297,6 +4451,758 @@
     layout: layout,
     makeFile: makeFile,
     refresh: refresh
+  };
+
+})();
+</script>
+
+<script>
+/* ==================== 📅 월별기록 (2026 달력 템플릿) ==================== */
+(function () {
+  'use strict';
+
+  var q  = function (s, r) { return (r || document).querySelector(s); };
+  var qa = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  var W = 1080, H = 1920;
+  var M = 56, GAP = 24, CARD_W = 224, CARD_H = 299;   // 3:4 카드 4열
+  var GRID_TOP = 508;        // 첫 줄 카드 윗선
+  var ROW_PITCH = 423;       // 카드 높이 + 달 이름 줄
+  var RADIUS = 14;
+  var LABEL_FS = 44;
+  var TITLE_FS = 88, TITLE_Y = 336;
+
+  var EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'June', 'July', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
+  var KO = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'];
+
+  var THEMES = {
+    black: { bg: '#111111', text: '#ffffff', label: '#ffffff', empty: '#050505', emptyLine: 'rgba(255,255,255,.11)', plus: 'rgba(255,255,255,.20)' },
+    cream: { bg: '#FAF6EF', text: '#2B2620', label: '#2B2620', empty: '#EDE6D8', emptyLine: 'rgba(43,38,32,.09)', plus: 'rgba(43,38,32,.22)' },
+    white: { bg: '#FFFFFF', text: '#16171B', label: '#16171B', empty: '#F1F2F6', emptyLine: 'rgba(22,23,27,.08)', plus: 'rgba(22,23,27,.20)' }
+  };
+
+  // 팝인 애니메이션 타임라인 (초) · 총 ≈ 5.96초
+  var ANIM = { head: 0.45, step: 0.34, pop: 0.42, tail: 1.35 };
+  var ANIM_TOTAL = ANIM.head + 11 * ANIM.step + ANIM.pop + ANIM.tail;
+
+  var st = {
+    title: '우리가족 사랑해 2026',
+    theme: 'black',
+    labelFmt: 'en',
+    fmt: 'jpeg',
+    slots: [null, null, null, null, null, null, null, null, null, null, null, null]
+  };
+
+  var view    = q('#monthView');
+  if (!view) return;
+  var stageEl = q('#mnStage');
+  var wrapEl  = q('#mnWrap');
+  var cv      = q('#mnCanvas');
+  var ctx     = cv.getContext('2d');
+  var toastEl = q('#toast');
+  var hintEl  = q('#mnHint');
+  var slotsEl = q('#mnSlots');
+  var titleIn = q('#mnTitle');
+  var singleIn = q('#mnSingle');
+  var multiIn  = q('#mnMulti');
+
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2400);
+  }
+
+  var anim = { raf: 0, t0: 0, kind: '' };   // kind: '' | 'preview' | 'record'
+  var pendingSlot = 0;
+  var recBusy = false;
+  var hintTimer = null;
+  var hintSeen = false;
+
+  /* ---------------- 글꼴 (앱에 이미 연결된 웹폰트, 없으면 시스템 글꼴) ---------------- */
+
+  var SANS  = '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  var SERIF = '"Gowun Batang", "Nanum Myeongjo", Georgia, "Times New Roman", "AppleMyungjo", serif';
+  function sansFont(weight, px) { return weight + ' ' + px + 'px ' + SANS; }
+  function serifFont(weight, px) { return weight + ' ' + px + 'px ' + SERIF; }
+
+  var fontsPromise = null;
+  function ensureFonts() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve(true);
+    if (fontsPromise) return fontsPromise;
+    var jobs = [];
+    try {
+      jobs.push(document.fonts.load(sansFont(400, TITLE_FS), st.title || '가나다 2026'));
+      jobs.push(document.fonts.load(sansFont(900, TITLE_FS), '2026'));
+      jobs.push(document.fonts.load(serifFont(700, LABEL_FS), 'Jan Sept Dec 1월 12월'));
+    } catch (e) {}
+    fontsPromise = Promise.all(jobs.map(function (p) { return p.then(function () { return true; }, function () { return false; }); }))
+      .then(function () { return true; });
+    return fontsPromise;
+  }
+
+  /* ---------------- 그리기 도우미 ---------------- */
+
+  function monthLabel(i) { return st.labelFmt === 'ko' ? KO[i] : EN[i]; }
+
+  function rr(c, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.lineTo(x + w - r, y);
+    c.arcTo(x + w, y, x + w, y + r, r);
+    c.lineTo(x + w, y + h - r);
+    c.arcTo(x + w, y + h, x + w - r, y + h, r);
+    c.lineTo(x + r, y + h);
+    c.arcTo(x, y + h, x, y + h - r, r);
+    c.lineTo(x, y + r);
+    c.arcTo(x, y, x + r, y, r);
+    c.closePath();
+  }
+
+  function fillTracked(c, text, x, y, tracking) {
+    var cur = x;
+    for (var i = 0; i < text.length; i++) {
+      c.fillText(text[i], cur, y);
+      cur += c.measureText(text[i]).width + tracking;
+    }
+  }
+
+  function drawTitle(c, th) {
+    var txt = String(st.title || '').replace(/\s+/g, ' ').trim();
+    if (!txt) return;
+    var m = /^(.*?)\s*(\d{4})$/.exec(txt);
+    var head = m ? m[1].trim() : txt;
+    var year = m ? m[2] : '';
+
+    var fs = TITLE_FS;
+    var wHead, wYear, gapPx, total;
+    var measure = function () {
+      c.font = sansFont(year ? 400 : 700, fs);
+      wHead = head ? c.measureText(head).width : 0;
+      c.font = sansFont(900, fs);
+      wYear = year ? c.measureText(year).width : 0;
+      gapPx = (head && year) ? Math.round(fs * 0.26) : 0;
+      total = wHead + gapPx + wYear;
+    };
+    measure();
+    var maxW = W - 2 * M;
+    if (total > maxW) {
+      fs = Math.max(40, Math.floor(fs * maxW / total));
+      measure();
+    }
+    var x = Math.round((W - total) / 2);
+    var y = TITLE_Y + Math.round(fs * 0.02);
+    c.save();
+    c.fillStyle = th.text;
+    c.textAlign = 'left';
+    c.textBaseline = 'middle';
+    if (head) {
+      c.font = sansFont(year ? 400 : 700, fs);
+      c.fillText(head, x, y);
+      x += wHead + gapPx;
+    }
+    if (year) {
+      c.font = sansFont(900, fs);
+      c.fillText(year, x, y);
+    }
+    c.restore();
+  }
+
+  function slotAnim(i, t) {
+    if (t == null) return { p: 1, e: 1, alpha: 1 };
+    var start = ANIM.head + i * ANIM.step;
+    var raw = (t - start) / ANIM.pop;
+    if (raw <= 0) return { p: 0, e: 0, alpha: 0 };
+    var p = raw >= 1 ? 1 : raw;
+    var e = p >= 1 ? 1 : 1 + 2.70158 * Math.pow(p - 1, 3) + 1.70158 * Math.pow(p - 1, 2);
+    return { p: p, e: e, alpha: Math.min(1, p * 2.6) };
+  }
+
+  function drawSlot(c, th, i, a) {
+    var col = i % 4, row = (i / 4) | 0;
+    var x = M + col * (CARD_W + GAP);
+    var y = GRID_TOP + row * ROW_PITCH;
+    var cx = x + CARD_W / 2, cy = y + CARD_H / 2;
+    var ph = st.slots[i];
+    var sc = 0.6 + 0.4 * a.e;
+
+    c.save();
+    c.globalAlpha = a.alpha;
+    c.translate(cx, cy);
+    c.scale(sc, sc);
+    c.translate(-cx, -cy);
+
+    // 달 이름 (카드 왼쪽 위)
+    c.fillStyle = th.label;
+    c.font = serifFont(700, LABEL_FS);
+    c.textAlign = 'left';
+    c.textBaseline = 'alphabetic';
+    fillTracked(c, monthLabel(i), x - 1, y - 16, 1.2);
+
+    // 카드
+    rr(c, x, y, CARD_W, CARD_H, RADIUS);
+    if (ph) {
+      c.save();
+      c.clip();
+      var k = Math.max(CARD_W / ph.w, CARD_H / ph.h);
+      var dw = ph.w * k, dh = ph.h * k;
+      c.imageSmoothingEnabled = true;
+      if ('imageSmoothingQuality' in c) c.imageSmoothingQuality = 'high';
+      c.drawImage(ph.img, x + (CARD_W - dw) / 2, y + (CARD_H - dh) / 2, dw, dh);
+      c.restore();
+    } else {
+      c.fillStyle = th.empty;
+      c.fill();
+      c.lineWidth = 2;
+      c.strokeStyle = th.emptyLine;
+      c.stroke();
+      var s = 21;
+      c.save();
+      c.strokeStyle = th.plus;
+      c.lineWidth = 5;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(cx - s, cy); c.lineTo(cx + s, cy);
+      c.moveTo(cx, cy - s); c.lineTo(cx, cy + s);
+      c.stroke();
+      c.restore();
+    }
+    c.restore();
+  }
+
+  // opt.t == null 이면 완성본, 숫자면 그 시각(초)의 애니메이션 프레임
+  function paint(c, opt) {
+    opt = opt || {};
+    var t = (opt.t == null) ? null : opt.t;
+    var th = THEMES[st.theme] || THEMES.black;
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = 'source-over';
+    c.fillStyle = th.bg;
+    c.fillRect(0, 0, W, H);
+    drawTitle(c, th);
+    for (var i = 0; i < 12; i++) {
+      var a = slotAnim(i, t);
+      if (a.p <= 0) continue;
+      drawSlot(c, th, i, a);
+    }
+    c.restore();
+  }
+
+  function drawFinal() {
+    if (anim.kind === '') paint(ctx, { t: null });
+  }
+
+  /* ---------------- 크기 맞춤 ---------------- */
+
+  function layout() {
+    var box = stageEl.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    var availW = Math.max(60, box.width - 24);
+    var availH = Math.max(60, box.height - 12);
+    var ar = W / H;
+    var w = availW, h = w / ar;
+    if (h > availH) { h = availH; w = h * ar; }
+    wrapEl.style.width = Math.round(w) + 'px';
+    wrapEl.style.height = Math.round(h) + 'px';
+  }
+
+  /* ---------------- 사진 칸 ---------------- */
+
+  function buildSlots() {
+    var html = '';
+    for (var i = 0; i < 12; i++) {
+      html += '<div class="mnslot" data-i="' + i + '">' +
+        '<button type="button" class="mnslot-btn" data-i="' + i + '" aria-label="' + KO[i] + ' 사진 고르기">' +
+          '<span class="mlab"></span><span class="mplus">＋</span>' +
+        '</button>' +
+        '<button type="button" class="mnslot-x" data-i="' + i + '" aria-label="' + KO[i] + ' 사진 빼기">' +
+          '<svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg>' +
+        '</button>' +
+      '</div>';
+    }
+    slotsEl.innerHTML = html;
+    slotsEl.addEventListener('click', function (e) {
+      var x = e.target.closest('.mnslot-x');
+      if (x) { clearSlot(Number(x.dataset.i)); return; }
+      var b = e.target.closest('.mnslot-btn');
+      if (b) pickFor(Number(b.dataset.i));
+    });
+  }
+
+  function syncSlots() {
+    qa('.mnslot', slotsEl).forEach(function (el, i) {
+      var ph = st.slots[i];
+      var btn = q('.mnslot-btn', el);
+      q('.mlab', el).textContent = monthLabel(i);
+      el.classList.toggle('has', !!ph);
+      btn.style.backgroundImage = ph ? 'url("' + ph.url + '")' : '';
+    });
+  }
+
+  function updateInfo() {
+    var n = 0;
+    for (var i = 0; i < 12; i++) if (st.slots[i]) n++;
+    q('#mnInfo').textContent = '1080 × 1920 · ' + (st.fmt === 'png' ? 'PNG' : 'JPG') + ' · ' + n + '/12달';
+  }
+
+  function showHint(on) {
+    if (hintEl) hintEl.style.opacity = on ? '1' : '0';
+  }
+
+  function readImage(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file) { reject(new Error('none')); return; }
+      var okType = /^image\//.test(file.type || '') || /\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(file.name || '');
+      if (!okType) { reject(new Error('type')); return; }
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.decoding = 'async';
+      img.onload = function () {
+        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if (!w || !h) { URL.revokeObjectURL(url); reject(new Error('bad')); return; }
+        resolve({ img: img, url: url, w: w, h: h, name: file.name || '' });
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('load')); };
+      img.src = url;
+    });
+  }
+
+  function putSlot(i, ph) {
+    var old = st.slots[i];
+    st.slots[i] = ph;
+    if (old && old.url) setTimeout(function () { URL.revokeObjectURL(old.url); }, 5000);
+  }
+
+  function clearSlot(i) {
+    var old = st.slots[i];
+    if (!old) return;
+    if (recBusy) { toast('릴스 영상을 만드는 중이에요'); return; }
+    putSlot(i, null);
+    syncSlots(); updateInfo(); drawFinal();
+    toast(KO[i] + ' 사진을 뺐어요');
+  }
+
+  function pickFor(i) {
+    if (anim.kind === 'preview') { stopPreview(true); return; }
+    if (recBusy) { toast('릴스 영상을 만드는 중이에요'); return; }
+    pendingSlot = i;
+    singleIn.click();
+  }
+
+  singleIn.addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    var i = pendingSlot;
+    readImage(f).then(function (ph) {
+      putSlot(i, ph);
+      syncSlots(); updateInfo(); drawFinal();
+      showHint(false);
+      toast(KO[i] + ' 사진을 넣었어요');
+    }).catch(function () { toast('이 사진은 열 수 없어요'); });
+  });
+
+  // 여러 장을 빈 칸에 1월부터 차례대로 채운다
+  function fillMany(files) {
+    var list = Array.prototype.slice.call(files || []).filter(Boolean);
+    if (!list.length) return;
+    var empties = [];
+    for (var i = 0; i < 12; i++) if (!st.slots[i]) empties.push(i);
+    if (!empties.length) { toast('빈 칸이 없어요 · ‘전체 비우기’ 후 다시 채워 주세요'); return; }
+    var targets = empties.slice(0, list.length);
+    var skipped = Math.max(0, list.length - targets.length);
+    Promise.all(targets.map(function (_, k) {
+      return readImage(list[k]).then(function (ph) { return ph; }, function () { return null; });
+    })).then(function (loaded) {
+      var n = 0, bad = 0;
+      loaded.forEach(function (ph, k) {
+        if (ph) { putSlot(targets[k], ph); n++; } else bad++;
+      });
+      syncSlots(); updateInfo(); drawFinal();
+      if (n) showHint(false);
+      var msg;
+      if (!n) msg = '열 수 있는 사진이 없었어요';
+      else if (targets[0] === 0 && n >= 12) msg = '1월부터 12달을 모두 채웠어요';
+      else msg = KO[targets[0]] + '부터 ' + n + '개 달을 채웠어요';
+      if (n && skipped) msg += ' · 사진 ' + skipped + '장은 넘어갔어요';
+      if (bad) msg += (n ? ' · ' : '') + '열 수 없는 사진 ' + bad + '장은 건너뛰었어요';
+      toast(msg);
+    });
+  }
+
+  multiIn.addEventListener('change', function (e) {
+    var fs = Array.prototype.slice.call(e.target.files || []);
+    e.target.value = '';
+    fillMany(fs);
+  });
+
+  /* ---------------- 미리보기 · 타임라인 ---------------- */
+
+  function stopAnim() {
+    if (anim.raf) cancelAnimationFrame(anim.raf);
+    anim.raf = 0;
+  }
+
+  function stopPreview(restore) {
+    if (anim.kind !== 'preview') return;
+    stopAnim();
+    anim.kind = '';
+    if (restore) paint(ctx, { t: null });
+  }
+
+  function runTimeline(kind, onDone) {
+    stopAnim();
+    anim.kind = kind;
+    anim.t0 = performance.now();
+    function tick(now) {
+      var elapsed = (now - anim.t0) / 1000;
+      if (kind === 'record') {
+        paint(ctx, { t: Math.min(elapsed, ANIM_TOTAL) });
+        if (elapsed < ANIM_TOTAL + 0.3) { anim.raf = requestAnimationFrame(tick); }
+        else { anim.raf = 0; if (onDone) onDone(); }
+        return;
+      }
+      if (elapsed >= ANIM_TOTAL) {
+        anim.raf = 0; anim.kind = '';
+        paint(ctx, { t: null });
+        if (onDone) onDone();
+        return;
+      }
+      paint(ctx, { t: elapsed });
+      anim.raf = requestAnimationFrame(tick);
+    }
+    anim.raf = requestAnimationFrame(tick);
+  }
+
+  function startPreview() {
+    if (recBusy) return;
+    ensureFonts().then(function () {
+      if (anim.kind === 'preview') stopAnim();
+      runTimeline('preview', function () {});
+    });
+  }
+
+  /* ---------------- 저장 ---------------- */
+
+  function stamp() {
+    var d = new Date(), p = function (n) { return n < 10 ? '0' + n : '' + n; };
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+  }
+
+  function dataURLToBlob(url) {
+    var parts = url.split(',');
+    var mime = /:(.*?);/.exec(url)[1];
+    var bin = atob(parts[1]);
+    var len = bin.length;
+    var buf = new Uint8Array(len);
+    for (var i = 0; i < len; i++) buf[i] = bin.charCodeAt(i);
+    return new Blob([buf], { type: mime });
+  }
+
+  function download(file, fallbackName) {
+    var url = URL.createObjectURL(file);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = file.name || fallbackName || 'gemma-monthly-2026.jpg';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1500);
+  }
+
+  function namedFile(blob, name, type) {
+    try { return new File([blob], name, { type: type }); }
+    catch (e) { blob.name = name; return blob; }
+  }
+
+  function exportImage() {
+    if (recBusy) return;
+    stopPreview(false);
+    showHint(false);
+    ensureFonts().then(function () {
+      var off = document.createElement('canvas');
+      off.width = W; off.height = H;
+      paint(off.getContext('2d'), { t: null });
+      var png = (st.fmt === 'png');
+      var mime = png ? 'image/png' : 'image/jpeg';
+      var ext = png ? 'png' : 'jpg';
+      var done = false;
+      var pass = function (blob) {
+        if (done) return; done = true;
+        off.width = 1; off.height = 1;
+        if (!blob) { toast('이미지를 만들지 못했어요 · 다시 한 번 눌러 주세요'); return; }
+        download(namedFile(blob, 'gemma-monthly-2026-' + stamp() + '.' + ext, mime));
+        toast('1080×1920 ' + ext.toUpperCase() + ' 이미지로 저장했어요');
+      };
+      if (off.toBlob) {
+        try {
+          off.toBlob(function (b) {
+            if (!b) { try { pass(dataURLToBlob(off.toDataURL(mime, 0.95))); } catch (e) { pass(null); } return; }
+            pass(b);
+          }, mime, 0.95);
+          return;
+        } catch (e) {}
+      }
+      try { pass(dataURLToBlob(off.toDataURL(mime, 0.95))); } catch (e) { pass(null); }
+    });
+  }
+
+  function pickVideoMime() {
+    if (!window.MediaRecorder) return '';
+    var list = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    var has = !!MediaRecorder.isTypeSupported;
+    if (!has) return 'video/mp4';
+    for (var i = 0; i < list.length; i++) {
+      var ok = false;
+      try { ok = MediaRecorder.isTypeSupported(list[i]); } catch (e) { ok = false; }
+      if (ok) return list[i];
+    }
+    return '';
+  }
+
+  function setBusy(b) {
+    recBusy = b;
+    ['#mnPreview', '#mnSaveImg', '#mnSaveVid', '#mnFillAll'].forEach(function (s) {
+      var el = q(s); if (el) el.disabled = b;
+    });
+  }
+
+  function recordReel() {
+    if (recBusy) return;
+    stopPreview(false);
+    var noSupport = function () {
+      toast('이 브라우저는 릴스 영상 저장을 지원하지 않아요 · 이미지로 저장을 눌러 주세요');
+    };
+    if (!window.MediaRecorder || typeof cv.captureStream !== 'function') { noSupport(); return; }
+    var mime = pickVideoMime();
+    if (!mime) { noSupport(); return; }
+    showHint(false);
+    ensureFonts().then(function () { startRecord(mime, noSupport); });
+  }
+
+  function startRecord(mime, noSupport) {
+    var stream = null, rec = null;
+    try { stream = cv.captureStream(30); } catch (e) { stream = null; }
+    if (!stream) { noSupport(); return; }
+    var stopTracks = function () {
+      try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    };
+    try { rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8000000 }); }
+    catch (e) {
+      try { rec = new MediaRecorder(stream); } catch (e2) { rec = null; }
+    }
+    if (!rec) { stopTracks(); noSupport(); return; }
+
+    var chunks = [];
+    var realMime = rec.mimeType || mime;
+    rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); };
+    rec.onerror = function () {
+      stopTracks(); setBusy(false); anim.kind = ''; paint(ctx, { t: null });
+      toast('영상을 만들지 못했어요 · 다시 한 번 눌러 주세요');
+    };
+    rec.onstop = function () {
+      stopTracks();
+      anim.kind = '';
+      setBusy(false);
+      paint(ctx, { t: null });
+      var type = String(realMime).split(';')[0].trim() || 'video/mp4';
+      var blob = new Blob(chunks, { type: type });
+      if (!blob.size) { toast('영상을 만들지 못했어요 · 다시 한 번 눌러 주세요'); return; }
+      var ext = /mp4/i.test(type) ? 'mp4' : 'webm';
+      download(namedFile(blob, 'gemma-monthly-2026-' + stamp() + '.' + ext, type));
+      toast('릴스 영상을 저장했어요 · 6초 · ' + ext.toUpperCase());
+    };
+    try { rec.start(); } catch (e) { stopTracks(); noSupport(); return; }
+    setBusy(true);
+    toast('릴스 영상을 만드는 중이에요… (약 6초)');
+    runTimeline('record', function () {
+      try { if (rec.state !== 'inactive') rec.stop(); } catch (e) { try { rec.stop(); } catch (e2) {} }
+    });
+  }
+
+  /* ---------------- 조작 ---------------- */
+
+  titleIn.addEventListener('input', function () {
+    st.title = titleIn.value;
+    drawFinal();
+  });
+
+  qa('#mnThemes button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      st.theme = b.dataset.theme;
+      qa('#mnThemes button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      wrapEl.style.background = (THEMES[st.theme] || THEMES.black).bg;
+      drawFinal();
+    });
+  });
+
+  qa('[data-mseg]').forEach(function (g) {
+    g.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b || !g.contains(b)) return;
+      qa('button', g).forEach(function (x) { x.classList.toggle('on', x === b); });
+      var grp = g.dataset.mseg, val = b.dataset.val;
+      if (grp === 'label') {
+        st.labelFmt = val;
+        syncSlots(); drawFinal();
+      } else if (grp === 'fmt') {
+        st.fmt = val;
+        updateInfo();
+      }
+    });
+  });
+
+  qa('.mtabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      qa('.mtabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      qa('.mnpane').forEach(function (x) { x.classList.toggle('on', x.dataset.mnpane === b.dataset.mtab); });
+      requestAnimationFrame(layout);
+    });
+  });
+
+  q('#mnFillAll').addEventListener('click', function () {
+    if (anim.kind === 'preview') stopPreview(true);
+    if (recBusy) return;
+    multiIn.click();
+  });
+
+  q('#mnClearAll').addEventListener('click', function () {
+    if (recBusy) return;
+    var any = st.slots.some(function (x) { return !!x; });
+    if (!any) { toast('비울 사진이 없어요'); return; }
+    st.slots.forEach(function (ph) {
+      if (ph && ph.url) setTimeout(function () { URL.revokeObjectURL(ph.url); }, 3000);
+    });
+    st.slots = [null, null, null, null, null, null, null, null, null, null, null, null];
+    syncSlots(); updateInfo(); drawFinal();
+    toast('12달을 모두 비웠어요');
+  });
+
+  q('#mnPreview').addEventListener('click', function () {
+    if (recBusy) return;
+    showHint(false);
+    startPreview();
+  });
+
+  q('#mnSaveImg').addEventListener('click', exportImage);
+  q('#mnSaveVid').addEventListener('click', recordReel);
+
+  /* 캔버스 누르기 → 그 달 사진 고르기 */
+  function hitSlot(x, y) {
+    for (var i = 0; i < 12; i++) {
+      var col = i % 4, row = (i / 4) | 0;
+      var sx = M + col * (CARD_W + GAP);
+      var top = GRID_TOP + row * ROW_PITCH - 54;   // 달 이름 줄까지 포함
+      if (x >= sx && x <= sx + CARD_W && y >= top && y <= top + 54 + CARD_H) return i;
+    }
+    return -1;
+  }
+
+  cv.addEventListener('click', function (e) {
+    if (anim.kind === 'preview') { stopPreview(true); toast('미리보기를 멈췄어요'); return; }
+    if (recBusy) return;
+    var r = cv.getBoundingClientRect();
+    var x = (e.clientX - r.left) / Math.max(1, r.width) * W;
+    var y = (e.clientY - r.top) / Math.max(1, r.height) * H;
+    var i = hitSlot(x, y);
+    if (i >= 0) { pendingSlot = i; singleIn.click(); }
+  });
+
+  /* 데스크톱: 캔버스에 사진 파일을 끌어다 놓기 */
+  cv.addEventListener('dragover', function (e) { e.preventDefault(); });
+  cv.addEventListener('drop', function (e) {
+    e.preventDefault();
+    if (recBusy) return;
+    var fs = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []);
+    if (!fs.length) return;
+    if (fs.length === 1) {
+      var r = cv.getBoundingClientRect();
+      var i = hitSlot((e.clientX - r.left) / Math.max(1, r.width) * W, (e.clientY - r.top) / Math.max(1, r.height) * H);
+      if (i >= 0) {
+        readImage(fs[0]).then(function (ph) {
+          putSlot(i, ph); syncSlots(); updateInfo(); drawFinal();
+          toast(KO[i] + ' 사진을 넣었어요');
+        }).catch(function () { toast('이 사진은 열 수 없어요'); });
+        return;
+      }
+    }
+    fillMany(fs);
+  });
+
+  /* ---------------- 모드 전환 / 크기 ---------------- */
+
+  function onShow() {
+    layout();
+    if (anim.kind === '') paint(ctx, { t: null });
+    requestAnimationFrame(layout);
+    setTimeout(function () {
+      if (view.hidden) return;
+      layout();
+      if (anim.kind === '') paint(ctx, { t: null });
+    }, 260);
+    if (!hintSeen) {
+      hintSeen = true;
+      showHint(true);
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(function () { showHint(false); }, 6000);
+    }
+  }
+  window.addEventListener('month:show', onShow);
+  window.addEventListener('resize', function () { if (!view.hidden) layout(); });
+  window.addEventListener('orientationchange', function () {
+    setTimeout(function () { if (!view.hidden) layout(); }, 260);
+  });
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () { if (!view.hidden) layout(); }).observe(stageEl);
+  }
+
+  /* ---------------- 시작 ---------------- */
+
+  function boot() {
+    buildSlots();
+    wrapEl.style.background = THEMES[st.theme].bg;
+    titleIn.value = st.title;
+    syncSlots();
+    updateInfo();
+    layout();
+    paint(ctx, { t: null });
+    ensureFonts().then(function () { if (anim.kind === '') paint(ctx, { t: null }); });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { if (anim.kind === '' && !view.hidden) paint(ctx, { t: null }); });
+    }
+  }
+
+  boot();
+
+  // 테스트/디버그용 (앱 동작에는 쓰이지 않음)
+  window.__mn = {
+    state: st,
+    paint: paint,
+    ctx: ctx,
+    canvas: cv,
+    render: function () { paint(ctx, { t: null }); },
+    layout: layout,
+    fillMany: fillMany,
+    pickFor: pickFor,
+    clearSlot: clearSlot,
+    exportImage: exportImage,
+    recordReel: recordReel,
+    startPreview: startPreview,
+    runTimeline: runTimeline,
+    hitSlot: hitSlot,
+    ANIM: ANIM,
+    TOTAL: ANIM_TOTAL,
+    slotRect: function (i) {
+      var col = i % 4, row = (i / 4) | 0;
+      return { x: M + col * (CARD_W + GAP), y: GRID_TOP + row * ROW_PITCH, w: CARD_W, h: CARD_H };
+    }
   };
 
 })();

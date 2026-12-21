@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#22A45D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>🧩 미로 찾기 · 골드·다이아 앱 놀이터</title>
+<style>
+  :root{
+    --ink:#1f3529;
+    --muted:#68807a;
+    --green:#22A45D;
+    --green-deep:#15803D;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  [hidden]{display:none !important;}
+  body{
+    font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#DDF7E3 0%,#EAF9FF 45%,#FFF9E6 100%);
+    background-attachment:fixed;
+    min-height:100vh;min-height:100dvh;
+    padding:10px clamp(10px,2vw,24px) 26px;
+    -webkit-text-size-adjust:100%;
+    -webkit-user-select:none;user-select:none;
+    overflow-x:hidden;
+    touch-action:manipulation;
+  }
+  .wrap{max-width:1080px;margin:0 auto;}
+  .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 2px 10px;}
+  .back{
+    display:inline-flex;align-items:center;gap:4px;text-decoration:none;
+    font-weight:900;font-size:clamp(13px,1.5vw,16px);color:#166534;
+    background:#fff;border:2px solid #B7E4C7;border-radius:999px;
+    padding:9px 14px;box-shadow:0 4px 0 rgba(22,101,52,.16);
+    transition:transform .12s;
+  }
+  .back:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(22,101,52,.16);}
+  .title{margin:0;font-size:clamp(19px,2.6vw,30px);font-weight:900;letter-spacing:-.8px;line-height:1.15;word-break:keep-all;}
+  .title small{display:block;font-size:clamp(11px,1.2vw,14px);font-weight:800;color:var(--muted);letter-spacing:-.3px;margin-top:2px;}
+  .spacer{flex:1 1 auto;}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;font-weight:900;
+    font-size:clamp(14px,1.5vw,17px);color:#7a4a00;background:#FFF3C4;
+    border:2px solid #FFD95A;border-radius:999px;padding:8px 13px;white-space:nowrap;
+  }
+  .sound-btn{
+    font-family:inherit;cursor:pointer;font-weight:900;font-size:clamp(13px,1.4vw,16px);
+    border:2px solid #B7E4C7;background:#fff;color:#166534;border-radius:999px;
+    padding:9px 14px;box-shadow:0 4px 0 rgba(22,101,52,.16);white-space:nowrap;
+    transition:transform .12s, background .2s;
+  }
+  .sound-btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(22,101,52,.16);}
+  .sound-btn.off{background:#EEF1F0;color:#8b9793;border-color:#DCE2E0;box-shadow:0 4px 0 rgba(80,90,90,.1);}
+  .sound-btn:focus-visible,.back:focus-visible,.diff-btn:focus-visible,.big-btn:focus-visible,.dpad-btn:focus-visible{outline:4px solid #FFD95A;outline-offset:2px;}
+
+  .controls{
+    display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;
+  }
+  .diff-group{display:flex;gap:6px;background:#D9F2E2;border-radius:999px;padding:5px;flex-wrap:wrap;justify-content:center;}
+  .diff-btn{
+    font-family:inherit;cursor:pointer;border:none;background:transparent;border-radius:999px;
+    font-weight:900;font-size:clamp(12.5px,1.5vw,16px);color:#3f5f52;
+    padding:9px clamp(10px,1.6vw,20px);white-space:nowrap;
+    transition:background .18s, color .18s, transform .12s;line-height:1.15;
+  }
+  .diff-btn small{display:block;font-size:.72em;font-weight:800;opacity:.75;}
+  .diff-btn.on{background:#fff;color:#15803D;box-shadow:0 4px 0 rgba(21,128,61,.2);}
+  .diff-btn:active{transform:scale(.97);}
+  .new-btn{
+    font-family:inherit;cursor:pointer;border:none;font-weight:900;color:#fff;background:#22A45D;
+    border-radius:999px;padding:11px 18px;font-size:clamp(13px,1.5vw,16px);
+    box-shadow:0 5px 0 #15803D;transition:transform .12s;white-space:nowrap;
+  }
+  .new-btn:active{transform:translateY(2px);box-shadow:0 3px 0 #15803D;}
+  .new-btn:focus-visible{outline:4px solid #FFD95A;outline-offset:2px;}
+
+  .stage{
+    display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.4vw,30px);flex-wrap:wrap;
+  }
+  .board-wrap{
+    position:relative;
+    width:min(90vw, 54vh, 560px);
+    aspect-ratio:1 / 1;
+    border-radius:30px;background:#fff;
+    box-shadow:0 8px 0 rgba(21,128,61,.16), 0 26px 40px -24px rgba(20,70,50,.5);
+    padding:0;overflow:hidden;flex:0 0 auto;
+    touch-action:none;
+  }
+  .board-wrap.shake{animation:shake .3s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}50%{transform:translateX(6px);}75%{transform:translateX(-4px);}}
+  #mazeCanvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer;}
+
+  .side{display:flex;flex-direction:column;align-items:center;gap:10px;}
+  .dpad{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+    width:clamp(186px, 24vw, 246px);
+  }
+  .dpad-btn{
+    font-family:inherit;cursor:pointer;border:none;border-radius:22px;
+    aspect-ratio:1 / 1;display:grid;place-items:center;
+    font-size:clamp(28px,4vw,42px);line-height:1;
+    background:linear-gradient(160deg,#FFFFFF,#E6F7EC);color:#166534;
+    box-shadow:0 6px 0 #B7E4C7, 0 12px 18px -12px rgba(20,80,50,.4);
+    transition:transform .08s, box-shadow .08s;
+    touch-action:manipulation;
+  }
+  .dpad-btn:active,.dpad-btn.pressed{transform:translateY(4px);box-shadow:0 2px 0 #B7E4C7;}
+  .dpad-btn .arr{display:block;font-weight:900;font-size:.82em;line-height:1;color:#15803D;}
+  .dpad-center{
+    display:grid;place-items:center;border-radius:22px;font-size:clamp(24px,3.4vw,36px);
+    background:transparent;aspect-ratio:1/1;
+  }
+  .tip{
+    text-align:center;font-weight:800;color:var(--muted);font-size:clamp(12px,1.3vw,14px);
+    margin:0;line-height:1.5;max-width:280px;word-break:keep-all;
+  }
+  .tip b{color:#15803D;}
+
+  /* win overlay */
+  .win{
+    position:absolute;inset:0;z-index:5;
+    display:flex;align-items:center;justify-content:center;padding:12px;
+    background:rgba(255,255,255,.72);
+    -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+    animation:fadeIn .25s ease both;
+  }
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+  .win-card{
+    background:linear-gradient(165deg,#FFFFFF,#FFF8DC);border-radius:30px;
+    padding:clamp(14px,2.2vw,26px) clamp(16px,2.6vw,30px);text-align:center;
+    box-shadow:0 18px 40px -16px rgba(30,70,40,.55), inset 0 2px 0 #fff;
+    animation:pop .45s cubic-bezier(.2,1.6,.45,1) both;max-width:94%;
+  }
+  @keyframes pop{from{transform:scale(.6);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .win-emoji{font-size:clamp(34px,6vw,58px);line-height:1.1;}
+  .win-card h2{margin:4px 0 2px;font-size:clamp(19px,2.6vw,28px);font-weight:900;color:#15803D;letter-spacing:-.6px;}
+  .win-card p{margin:0 0 12px;font-weight:800;color:#5f7568;font-size:clamp(12px,1.5vw,16px);}
+  .big-btn{
+    font-family:inherit;cursor:pointer;border:none;font-weight:900;color:#fff;background:#22A45D;
+    border-radius:999px;padding:12px 22px;font-size:clamp(15px,1.8vw,19px);
+    box-shadow:0 5px 0 #15803D;transition:transform .12s;white-space:nowrap;
+  }
+  .big-btn:active{transform:translateY(2px);box-shadow:0 3px 0 #15803D;}
+
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden;}
+  .confetti i{position:absolute;top:-8vh;font-style:normal;font-size:clamp(18px,2.6vw,30px);animation:fall linear forwards;}
+  @keyframes fall{0%{transform:translateY(0) rotate(0);opacity:1;}100%{transform:translateY(118vh) rotate(400deg);opacity:.85;}}
+
+  @media (max-width:700px){
+    .stage{gap:10px;}
+    .dpad{width:clamp(180px,58vw,236px);}
+    .tip{order:3;max-width:340px;}
+  }
+  @media (max-height:620px) and (orientation:landscape){
+    .board-wrap{width:min(78vh,60vw,520px);}
+    .controls{margin-bottom:6px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="./index.html">← 루틴으로</a>
+    <h1 class="title">🧩 미로 찾기<small>토끼가 당근을 찾아갈 수 있을까요?</small></h1>
+    <div class="spacer"></div>
+    <span class="pill" aria-label="모은 별">⭐ <span id="starCount">0</span></span>
+    <button type="button" class="sound-btn" id="btnSound" aria-pressed="true">🔊 소리 켜짐</button>
+  </header>
+
+  <div class="controls">
+    <div class="diff-group" role="group" aria-label="난이도 고르기">
+      <button type="button" class="diff-btn on" data-diff="easy" aria-pressed="true">🐣 쉬움<small>5×5 · 다이아</small></button>
+      <button type="button" class="diff-btn" data-diff="normal" aria-pressed="false">🐥 보통<small>8×8</small></button>
+      <button type="button" class="diff-btn" data-diff="hard" aria-pressed="false">🦁 도전<small>11×11 · 골드</small></button>
+    </div>
+    <button type="button" class="new-btn" id="btnNew">🎲 새 미로</button>
+  </div>
+
+  <div class="stage">
+    <div class="board-wrap" id="boardWrap">
+      <canvas id="mazeCanvas" aria-label="미로 놀이판 — 손가락으로 끌거나 방향 버튼으로 토끼를 움직여요"></canvas>
+      <div class="win" id="winBox" hidden>
+        <div class="win-card" role="dialog" aria-modal="true" aria-label="미로 도착">
+          <div class="win-emoji" aria-hidden="true">🎉🐰🥕</div>
+          <h2>도착! 정말 잘했어!</h2>
+          <p id="winText">토끼가 당근을 찾았어요. 별을 하나 더 모았어요!</p>
+          <button type="button" class="big-btn" id="btnNextMaze">다음 미로 🧩</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="dpad" role="group" aria-label="방향 버튼">
+        <span aria-hidden="true"></span>
+        <button type="button" class="dpad-btn" data-dir="up" id="btnUp" aria-label="위로 이동"><span class="arr">▲</span></button>
+        <span aria-hidden="true"></span>
+        <button type="button" class="dpad-btn" data-dir="left" id="btnLeft" aria-label="왼쪽으로 이동"><span class="arr">◀</span></button>
+        <span class="dpad-center" aria-hidden="true">🐰</span>
+        <button type="button" class="dpad-btn" data-dir="right" id="btnRight" aria-label="오른쪽으로 이동"><span class="arr">▶</span></button>
+        <span aria-hidden="true"></span>
+        <button type="button" class="dpad-btn" data-dir="down" id="btnDown" aria-label="아래로 이동"><span class="arr">▼</span></button>
+        <span aria-hidden="true"></span>
+      </div>
+      <p class="tip">미로 위를 <b>손가락으로 쓱</b> 끌어도 가고, <b>방향 버튼</b>을 눌러도 움직여요.</p>
+    </div>
+  </div>
+</div>
+<div class="confetti" id="confetti" hidden></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ===================== 저장 ===================== */
+  var STAR_KEY = 'kids.maze.stars.v1';
+  var SOUND_KEY = 'kids.maze.sound.v1';
+  function readStore(k, def){ try { var v = window.localStorage.getItem(k); return v === null ? def : v; } catch(e){ return def; } }
+  function writeStore(k, v){ try { window.localStorage.setItem(k, String(v)); } catch(e){} }
+
+  var soundOn = readStore(SOUND_KEY, '1') !== '0';
+  var stars = parseInt(readStore(STAR_KEY, '0'), 10);
+  if (!isFinite(stars) || stars < 0) stars = 0;
+
+  /* ===================== 소리 ===================== */
+  var SFX = (function(){
+    var ctx = null;
+    function audio(){
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!ctx) ctx = new AC();
+        if (ctx.state === 'suspended' && ctx.resume) { try { ctx.resume().catch(function(){}); } catch(e){} }
+        return ctx;
+      } catch(e){ return null; }
+    }
+    function tone(freq, start, dur, type, vol){
+      if (!soundOn) return;
+      var c = audio(); if (!c) return;
+      try {
+        var t0 = c.currentTime + (start || 0);
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, t0);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(vol || 0.16, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.connect(g); g.connect(c.destination);
+        o.start(t0); o.stop(t0 + dur + 0.05);
+      } catch(e){}
+    }
+    return {
+      unlock: audio,
+      step: function(){ tone(620, 0, 0.06, 'sine', 0.1); },
+      bump: function(){ tone(150, 0, 0.14, 'square', 0.07); },
+      pop: function(){ tone(520, 0, 0.09, 'sine', 0.15); },
+      fanfare: function(){ [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function(f, i){ tone(f, i * 0.09, 0.28, 'triangle', 0.18); }); }
+    };
+  })();
+
+  /* ===================== DOM ===================== */
+  function $(id){ return document.getElementById(id); }
+  var canvas = $('mazeCanvas'), wrap = $('boardWrap');
+  var ctx = canvas.getContext('2d');
+  var winBox = $('winBox'), winText = $('winText'), btnNextMaze = $('btnNextMaze');
+  var elStar = $('starCount'), elSound = $('btnSound');
+  var confettiBox = $('confetti');
+  var diffBtns = document.querySelectorAll('.diff-btn');
+
+  function renderSound(){
+    elSound.textContent = soundOn ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
+    elSound.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    elSound.classList.toggle('off', !soundOn);
+  }
+  function renderStars(){ elStar.textContent = String(stars); }
+  elSound.addEventListener('click', function(){
+    soundOn = !soundOn;
+    writeStore(SOUND_KEY, soundOn ? '1' : '0');
+    if (soundOn) { SFX.unlock(); SFX.pop(); }
+    renderSound();
+  });
+  renderSound();
+  renderStars();
+
+  /* ===================== 미로 만들기 ===================== */
+  /* 벽 비트: 1=위, 2=오른쪽, 4=아래, 8=왼쪽 (비트가 1이면 벽이 있음) */
+  var DIRS = [
+    { dr:-1, dc:0, bit:1, opp:4 },
+    { dr:0,  dc:1, bit:2, opp:8 },
+    { dr:1,  dc:0, bit:4, opp:1 },
+    { dr:0,  dc:-1, bit:8, opp:2 }
+  ];
+  var DIFFS = {
+    easy:   { n:5,  braid:0.55, label:'쉬움', who:'다이아' },
+    normal: { n:8,  braid:0.4,  label:'보통', who:'' },
+    hard:   { n:11, braid:0.32, label:'도전', who:'골드' }
+  };
+
+  function genMaze(n, braid){
+    var total = n * n;
+    var cells = new Array(total);
+    var visited = new Array(total);
+    for (var i = 0; i < total; i++) { cells[i] = 15; visited[i] = false; }
+    var stack = [0];
+    visited[0] = true;
+    while (stack.length) {
+      var cur = stack[stack.length - 1];
+      var r = Math.floor(cur / n), c = cur % n;
+      var opts = [];
+      for (var d = 0; d < 4; d++) {
+        var dir = DIRS[d], nr = r + dir.dr, nc = c + dir.dc;
+        if (nr >= 0 && nr < n && nc >= 0 && nc < n && !visited[nr * n + nc]) opts.push({ dir: dir, idx: nr * n + nc });
+      }
+      if (opts.length) {
+        var pick = opts[Math.floor(Math.random() * opts.length)];
+        cells[cur] &= ~pick.dir.bit;
+        cells[pick.idx] &= ~pick.dir.opp;
+        visited[pick.idx] = true;
+        stack.push(pick.idx);
+      } else {
+        stack.pop();
+      }
+    }
+    /* 막다른 길 일부를 열어(llamaze) 아이들이 덜 막히게 해요 */
+    if (braid > 0) {
+      var goalIdx = total - 1;
+      for (var k = 0; k < total; k++) {
+        if (k === 0 || k === goalIdx) continue;
+        var r2 = Math.floor(k / n), c2 = k % n;
+        var walls = [], openCount = 0;
+        for (var d2 = 0; d2 < 4; d2++) {
+          if (cells[k] & DIRS[d2].bit) walls.push(d2); else openCount++;
+        }
+        if (openCount === 1 && Math.random() < braid) {
+          /* 닫힌 벽 중 바깥이 아닌 쪽 하나를 골라 뚫기 */
+          var candidates = [];
+          for (var w = 0; w < walls.length; w++) {
+            var dd = DIRS[walls[w]], rr = r2 + dd.dr, cc = c2 + dd.dc;
+            if (rr >= 0 && rr < n && cc >= 0 && cc < n) candidates.push({ bit: dd.bit, opp: dd.opp, idx: rr * n + cc });
+          }
+          if (candidates.length) {
+            var ch = candidates[Math.floor(Math.random() * candidates.length)];
+            cells[k] &= ~ch.bit;
+            cells[ch.idx] &= ~ch.opp;
+          }
+        }
+      }
+    }
+    return cells;
+  }
+
+  /* ===================== 게임 상태 ===================== */
+  var st = {
+    diff: 'easy', n: 5, cells: [], pr: 0, pc: 0, gr: 0, gc: 0,
+    done: false, trail: [], moves: 0
+  };
+  var view = { size: 360 };
+  var anim = null; /* {fx,fy,tx,ty,t0,dur} */
+
+  function newMaze(){
+    var conf = DIFFS[st.diff];
+    st.n = conf.n;
+    st.cells = genMaze(st.n, conf.braid);
+    st.pr = 0; st.pc = 0;
+    st.gr = st.n - 1; st.gc = st.n - 1;
+    st.done = false; st.trail = []; st.moves = 0;
+    anim = null;
+    winBox.hidden = true;
+    draw();
+  }
+
+  /* ===================== 그리기 ===================== */
+  function roundRect(c, x, y, w, h, r){
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function draw(){
+    var n = st.n, S = view.size, cell = S / n;
+    if (!S || !n) return;
+    ctx.clearRect(0, 0, S, S);
+    var bg = ctx.createLinearGradient(0, 0, S, S);
+    bg.addColorStop(0, '#EFFBE4');
+    bg.addColorStop(0.55, '#E4F7FF');
+    bg.addColorStop(1, '#FFF9E8');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, S, S);
+
+    /* 체크무늬 길 */
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        if ((r + c) % 2 === 0) {
+          ctx.fillStyle = 'rgba(255,255,255,0.55)';
+          ctx.fillRect(c * cell, r * cell, cell, cell);
+        }
+      }
+    }
+
+    /* 지나온 길 발자국 */
+    ctx.fillStyle = 'rgba(255, 190, 70, 0.42)';
+    for (var t = 0; t < st.trail.length; t++) {
+      var tr = st.trail[t];
+      ctx.beginPath();
+      ctx.arc((tr.c + 0.5) * cell, (tr.r + 0.5) * cell, Math.max(2, cell * 0.09), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /* 도착점 후광 + 당근 */
+    var gx = (st.gc + 0.5) * cell, gy = (st.gr + 0.5) * cell;
+    var glow = ctx.createRadialGradient(gx, gy, cell * 0.05, gx, gy, cell * 0.62);
+    glow.addColorStop(0, 'rgba(255, 214, 74, 0.65)');
+    glow.addColorStop(1, 'rgba(255, 214, 74, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(gx, gy, cell * 0.62, 0, Math.PI * 2); ctx.fill();
+
+    /* 벽 */
+    var lw = Math.max(3, cell * 0.15);
+    ctx.strokeStyle = '#3E8E5E';
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (var r2 = 0; r2 < n; r2++) {
+      for (var c2 = 0; c2 < n; c2++) {
+        var bits = st.cells[r2 * n + c2];
+        var x = c2 * cell, y = r2 * cell;
+        if (bits & 1) { ctx.moveTo(x, y); ctx.lineTo(x + cell, y); }
+        if (bits & 8) { ctx.moveTo(x, y); ctx.lineTo(x, y + cell); }
+        if (c2 === n - 1 && (bits & 2)) { ctx.moveTo(x + cell, y); ctx.lineTo(x + cell, y + cell); }
+        if (r2 === n - 1 && (bits & 4)) { ctx.moveTo(x, y + cell); ctx.lineTo(x + cell, y + cell); }
+      }
+    }
+    ctx.stroke();
+
+    /* 출발 표시 (토끼가 떠난 뒤에만 보여요) */
+    if (!(st.pr === 0 && st.pc === 0)) {
+      var sx = 0.5 * cell, sy = 0.5 * cell;
+      ctx.fillStyle = 'rgba(34, 164, 93, 0.16)';
+      ctx.beginPath(); ctx.arc(sx, sy, cell * 0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.font = Math.round(cell * 0.42) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('🏠', sx, sy + cell * 0.02);
+    }
+
+    /* 당근 */
+    ctx.font = Math.round(cell * 0.7) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🥕', gx, gy + cell * 0.04);
+
+    /* 토끼 (움직이는 중이면 보간) */
+    var px, py;
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    if (anim) {
+      var k = Math.min(1, (now - anim.t0) / anim.dur);
+      var e = 1 - Math.pow(1 - k, 3);
+      px = anim.fx + (anim.tx - anim.fx) * e;
+      py = anim.fy + (anim.ty - anim.fy) * e;
+      if (k >= 1) anim = null;
+    } else {
+      px = (st.pc + 0.5) * cell;
+      py = (st.pr + 0.5) * cell;
+    }
+    /* 부드러운 그림자 */
+    ctx.fillStyle = 'rgba(40,90,60,0.18)';
+    ctx.beginPath(); ctx.ellipse(px, py + cell * 0.3, cell * 0.24, cell * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.font = Math.round(cell * 0.78) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    ctx.fillText('🐰', px, py - cell * 0.02);
+  }
+
+  var rafOn = false;
+  function tick(){
+    rafOn = false;
+    draw();
+    if (anim) {
+      rafOn = true;
+      window.requestAnimationFrame(tick);
+    }
+  }
+  function requestDraw(){
+    if (!rafOn) {
+      rafOn = true;
+      window.requestAnimationFrame(tick);
+    }
+  }
+
+  /* ===================== 크기 조절 (고해상도 DPR) ===================== */
+  function resize(){
+    var rect = wrap.getBoundingClientRect();
+    var cssW = Math.max(180, Math.floor(rect.width));
+    if (cssW === view.size && canvas.width) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    view.size = cssW;
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssW * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+  if (typeof window.ResizeObserver !== 'undefined') {
+    try { new window.ResizeObserver(function(){ resize(); }).observe(wrap); } catch(e){}
+  }
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', function(){ window.setTimeout(resize, 120); });
+
+  /* ===================== 움직이기 ===================== */
+  function atGoal(){ return st.pr === st.gr && st.pc === st.gc; }
+
+  function tryMove(bit){
+    if (st.done) return false;
+    var n = st.n;
+    var cur = st.cells[st.pr * n + st.pc];
+    if (cur & bit) {
+      /* 벽에 막힘 */
+      SFX.bump();
+      wrap.classList.remove('shake');
+      void wrap.offsetWidth;
+      wrap.classList.add('shake');
+      return false;
+    }
+    var nr = st.pr, nc = st.pc;
+    if (bit === 1) nr--; else if (bit === 2) nc++; else if (bit === 4) nr++; else if (bit === 8) nc--;
+    if (nr < 0 || nr >= n || nc < 0 || nc >= n) return false;
+    var cell = view.size / n;
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    anim = {
+      fx: (st.pc + 0.5) * cell, fy: (st.pr + 0.5) * cell,
+      tx: (nc + 0.5) * cell, ty: (nr + 0.5) * cell,
+      t0: now, dur: 130
+    };
+    st.trail.push({ r: st.pr, c: st.pc });
+    st.pr = nr; st.pc = nc; st.moves++;
+    SFX.unlock();
+    SFX.step();
+    if (atGoal()) {
+      win();
+    }
+    requestDraw();
+    return true;
+  }
+
+  function burstConfetti(){
+    confettiBox.hidden = false;
+    confettiBox.innerHTML = '';
+    var emojis = ['🎉','⭐','🥕','✨','💚','🌟','🐰'];
+    for (var i = 0; i < 30; i++) {
+      var s = document.createElement('i');
+      s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      s.style.left = Math.round(Math.random() * 96) + '%';
+      s.style.animationDuration = (1.3 + Math.random() * 1.2) + 's';
+      s.style.animationDelay = (Math.random() * 0.4) + 's';
+      confettiBox.appendChild(s);
+    }
+    window.setTimeout(function(){ confettiBox.hidden = true; confettiBox.innerHTML = ''; }, 3000);
+  }
+
+  var winTimer = null;
+  function win(){
+    st.done = true;
+    stars++;
+    writeStore(STAR_KEY, stars);
+    renderStars();
+    SFX.fanfare();
+    requestDraw();
+    burstConfetti();
+    winText.textContent = '토끼가 당근을 찾았어요! 별을 하나 더 모았어요. ⭐';
+    window.clearTimeout(winTimer);
+    winTimer = window.setTimeout(function(){
+      if (st.done) winBox.hidden = false;
+    }, 520);
+  }
+
+  /* ---- 방향 버튼 ---- */
+  var btnDir = { 1: $('btnUp'), 2: $('btnRight'), 4: $('btnDown'), 8: $('btnLeft') };
+  [1, 2, 4, 8].forEach(function(bit){
+    var b = btnDir[bit];
+    if (!b) return;
+    b.addEventListener('click', function(){ SFX.unlock(); tryMove(bit); });
+  });
+
+  /* ---- 키보드 ---- */
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    var bit = 0;
+    if (k === 'ArrowUp' || k === 'w' || k === 'W') bit = 1;
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') bit = 2;
+    else if (k === 'ArrowDown' || k === 's' || k === 'S') bit = 4;
+    else if (k === 'ArrowLeft' || k === 'a' || k === 'A') bit = 8;
+    if (bit) {
+      e.preventDefault();
+      SFX.unlock();
+      tryMove(bit);
+    }
+  });
+
+  /* ---- 손가락 / 마우스로 끌기 ---- */
+  var drag = null;
+  function pointerPos(e){
+    var rect = canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+  canvas.addEventListener('pointerdown', function(e){
+    if (st.done) return;
+    e.preventDefault();
+    SFX.unlock();
+    try { canvas.setPointerCapture(e.pointerId); } catch(err){}
+    var p = pointerPos(e);
+    drag = { id: e.pointerId, x: p.x, y: p.y };
+  });
+  canvas.addEventListener('pointermove', function(e){
+    if (!drag || e.pointerId !== drag.id || st.done) return;
+    e.preventDefault();
+    var p = pointerPos(e);
+    var dx = p.x - drag.x, dy = p.y - drag.y;
+    var cell = view.size / st.n;
+    var th = Math.max(16, Math.min(46, cell * 0.5));
+    if (Math.abs(dx) < th && Math.abs(dy) < th) return;
+    if (Math.abs(dx) >= Math.abs(dy)) tryMove(dx > 0 ? 2 : 8);
+    else tryMove(dy > 0 ? 4 : 1);
+    /* 한 번 움직인 뒤에는 지금 손가락 위치를 새 기준점으로 삼아 계속 따라갈 수 있게 해요 */
+    drag.x = p.x; drag.y = p.y;
+  });
+  function endDrag(e){
+    if (drag && (!e || e.pointerId === drag.id)) drag = null;
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('lostpointercapture', endDrag);
+
+  /* ---- 난이도 / 새 미로 ---- */
+  function setDiff(key){
+    if (!DIFFS[key]) return;
+    st.diff = key;
+    for (var i = 0; i < diffBtns.length; i++) {
+      var on = diffBtns[i].getAttribute('data-diff') === key;
+      diffBtns[i].classList.toggle('on', on);
+      diffBtns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    SFX.pop();
+    newMaze();
+  }
+  for (var i = 0; i < diffBtns.length; i++) {
+    (function(btn){
+      btn.addEventListener('click', function(){ SFX.unlock(); setDiff(btn.getAttribute('data-diff')); });
+    })(diffBtns[i]);
+  }
+  $('btnNew').addEventListener('click', function(){ SFX.unlock(); SFX.pop(); newMaze(); });
+  btnNextMaze.addEventListener('click', function(){ SFX.unlock(); SFX.pop(); newMaze(); });
+
+  /* ===================== 시작 ===================== */
+  resize();
+  newMaze();
+
+  /* 검증용 읽기 전용 손잡이 (화면에는 영향 없음) */
+  window.__maze = {
+    state: function(){
+      return { n: st.n, pr: st.pr, pc: st.pc, gr: st.gr, gc: st.gc, diff: st.diff,
+               done: st.done, moves: st.moves, cells: st.cells.slice(), size: view.size };
+    },
+    newMaze: newMaze
+  };
+})();
+</script>
+</body>
+</html>

@@ -700,87 +700,125 @@
     .mon-badge{right:-10px;bottom:-4px;}
   }
 
-  /* ---------- 🎮 포켓몬 퀴즈 · 📚 학습지 · ✍️ 한자 바로가기 ---------- */
-  .shortcuts{
-    grid-area:game;
-    display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
-  }
-  .game{
-    display:flex;align-items:center;gap:clamp(10px,1.2vw,16px);
-    text-decoration:none;color:#fff;
-    background:linear-gradient(115deg,#EE1515 0%,#F4543C 44%,#F5B301 100%);
+  /* ---------- 📱 골드·다이아 앱 놀이터 (3×3 앱 서랍) ---------- */
+  .shortcuts{grid-area:game;display:grid;grid-template-columns:1fr;}
+  .app-launcher{
+    display:flex;align-items:center;gap:clamp(12px,1.6vw,22px);
+    width:100%;text-align:left;font-family:inherit;cursor:pointer;color:#fff;
+    background:linear-gradient(118deg,#F4543C 0%,#FF922B 40%,#F5B301 74%,#FFCB05 100%);
     border:3px solid #fff;
-    box-shadow:0 8px 0 rgba(122,16,16,.45), 0 24px 44px -30px rgba(160,30,20,.95);
-    padding:clamp(12px,1.1vw,16px) clamp(12px,1.3vw,18px);
+    box-shadow:0 8px 0 rgba(84,44,8,.35), 0 24px 44px -30px rgba(90,40,10,.9);
+    padding:clamp(14px,1.3vw,20px) clamp(16px,1.6vw,24px);
     overflow:hidden;position:relative;
     transition:transform .12s, box-shadow .12s;
   }
-  .game.study{
-    background:linear-gradient(115deg,#0EA5E9 0%,#2563EB 52%,#4F46E5 100%);
-    box-shadow:0 8px 0 rgba(18,56,128,.45), 0 24px 44px -30px rgba(24,60,150,.95);
+  body[data-profile="diamond"] .app-launcher{
+    background:linear-gradient(118deg,#0EA5E9 0%,#3B82F6 52%,#6366F1 100%);
+    box-shadow:0 8px 0 rgba(14,52,110,.4), 0 24px 44px -30px rgba(16,52,110,.95);
   }
-  .game.hanja{
-    background:linear-gradient(115deg,#F59E0B 0%,#EA580C 52%,#D97706 100%);
-    box-shadow:0 8px 0 rgba(128,52,10,.45), 0 24px 44px -30px rgba(150,60,10,.95);
-  }
-  .game::after{
+  .app-launcher::after{
     content:"";position:absolute;right:-30px;top:-44px;width:180px;height:180px;border-radius:50%;
-    background:radial-gradient(circle,rgba(255,255,255,.3),rgba(255,255,255,0) 68%);pointer-events:none;
+    background:radial-gradient(circle,rgba(255,255,255,.32),rgba(255,255,255,0) 68%);pointer-events:none;
   }
-  .game:active{transform:translateY(3px);box-shadow:0 5px 0 rgba(122,16,16,.45), 0 16px 34px -30px rgba(160,30,20,.95);}
-  .game .game-art{
-    width:clamp(44px,4.8vw,64px);height:clamp(44px,4.8vw,64px);
-    flex:0 0 auto;display:grid;place-items:center;position:relative;line-height:0;
-    font-size:clamp(30px,3.6vw,44px);
+  .app-launcher:active{transform:translateY(3px);box-shadow:0 5px 0 rgba(84,44,8,.35), 0 16px 34px -30px rgba(90,40,10,.9);}
+  .app-launcher:focus-visible{outline:4px solid #FFF3C4;outline-offset:3px;}
+  .app-launcher .launch-art{
+    width:clamp(54px,6vw,82px);height:clamp(54px,6vw,82px);flex:0 0 auto;
+    border-radius:24%;display:grid;place-items:center;
+    background:rgba(255,255,255,.24);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.45), 0 6px 14px -6px rgba(0,0,0,.35);
+    font-size:clamp(30px,3.4vw,46px);line-height:1;position:relative;z-index:1;
   }
-  .game .game-art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 7px rgba(90,20,0,.45));}
-  .game .game-art .pk-fb{width:100%;height:100%;}
-  .game .game-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
-  .game .game-txt strong{
-    font-size:clamp(15px,1.5vw,20px);font-weight:900;letter-spacing:-.6px;line-height:1.2;
+  .app-launcher .launch-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px;position:relative;z-index:1;}
+  .app-launcher .launch-txt strong{
+    font-size:clamp(17px,1.9vw,26px);font-weight:900;letter-spacing:-.8px;line-height:1.2;
     text-shadow:0 2px 0 rgba(0,0,0,.22);word-break:keep-all;
   }
-  .game .game-txt small{
-    font-size:clamp(11px,1.05vw,13px);font-weight:800;color:#FFF7DE;line-height:1.3;word-break:keep-all;
+  .app-launcher .launch-txt small{
+    font-size:clamp(12px,1.15vw,15px);font-weight:800;color:#FFF7DE;line-height:1.35;word-break:keep-all;
     text-shadow:0 1px 0 rgba(0,0,0,.18);
   }
-  .game .game-go{
+  .app-launcher .launch-go{
     flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;
-    background:#fff;color:#c81818;border-radius:999px;
-    padding:8px 14px;
-    font-weight:900;font-size:clamp(12px,1.15vw,15px);letter-spacing:-.4px;
-    box-shadow:0 4px 0 rgba(0,0,0,.22);white-space:nowrap;
+    background:#fff;color:#C2410C;border-radius:999px;padding:9px 16px;
+    font-weight:900;font-size:clamp(12px,1.2vw,16px);letter-spacing:-.4px;
+    box-shadow:0 4px 0 rgba(0,0,0,.22);white-space:nowrap;position:relative;z-index:1;
   }
-  .game.study .game-go{color:#1D4ED8;}
-  .game.hanja .game-go{color:#C2410C;}
-  body[data-profile="diamond"] .game:not(.study):not(.hanja){
-    background:linear-gradient(115deg,#1B63B8 0%,#2E86D6 50%,#48A6E8 100%);
-    box-shadow:0 8px 0 rgba(12,58,102,.5), 0 24px 44px -30px rgba(12,60,110,.95);
-  }
-  body[data-profile="diamond"] .game:not(.study):not(.hanja) .game-go{color:#1a5fa8;}
-  body[data-mode="evening"] .game{
+  body[data-profile="diamond"] .app-launcher .launch-go{color:#1D4ED8;}
+  body[data-mode="evening"] .app-launcher{
     border-color:#4a4585;
+    background:linear-gradient(118deg,#8E3A6A 0%,#5E3A8E 50%,#2F4D8E 100%);
     box-shadow:0 8px 0 rgba(0,0,0,.35), 0 24px 44px -30px rgba(0,0,0,.9);
   }
-  body[data-mode="evening"] .game:not(.study):not(.hanja){
-    background:linear-gradient(115deg,#8E1B3A 0%,#5E3A8E 52%,#2F4D8E 100%);
-  }
-  body[data-mode="evening"] .game.study{
-    background:linear-gradient(115deg,#1E3A8A 0%,#312E81 100%);
-  }
-  body[data-mode="evening"] .game.hanja{
-    background:linear-gradient(115deg,#9A3412 0%,#78350F 100%);
-  }
-  body[data-mode="evening"] .game .game-go{background:#FFF6DA;color:#8a1030;box-shadow:0 4px 0 rgba(0,0,0,.3);}
-  body[data-mode="evening"] .game.study .game-go{color:#1E3A8A;}
-  body[data-mode="evening"] .game.hanja .game-go{color:#9A3412;}
-  body[data-mode="evening"] .game .game-txt small{color:#FFE9B8;}
-  @media (max-width:900px){
-    .shortcuts{grid-template-columns:1fr;}
-  }
+  body[data-mode="evening"] .app-launcher .launch-go{background:#FFF6DA;color:#8a1030;box-shadow:0 4px 0 rgba(0,0,0,.3);}
+  body[data-mode="evening"] .app-launcher .launch-txt small{color:#FFE9B8;}
   @media (max-width:560px){
-    .game{gap:10px;}
+    .app-launcher{gap:10px;padding:13px;border-radius:24px;}
+    .app-launcher .launch-go{padding:8px 11px;}
   }
+
+  /* ---------- app drawer modal ---------- */
+  body.drawer-open{overflow:hidden;}
+  .app-drawer{
+    position:fixed;inset:0;z-index:75;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(18,22,46,.6);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    padding:clamp(10px,2vw,28px);
+  }
+  .app-drawer-sheet{
+    width:min(760px,100%);max-height:94dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:linear-gradient(168deg,#FFFFFF 0%,#F3F8FF 100%);
+    border-radius:36px;padding:clamp(14px,1.8vw,24px);
+    box-shadow:0 40px 90px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.9);
+    animation:popIn .34s cubic-bezier(.2,1.45,.45,1);
+  }
+  .app-drawer-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin-bottom:clamp(10px,1.4vw,16px);padding:2px 4px 0;
+  }
+  .app-drawer-head h2{margin:0;font-size:clamp(19px,2.2vw,27px);font-weight:900;letter-spacing:-.8px;color:#2b2b3a;line-height:1.2;word-break:keep-all;}
+  .app-drawer-sub{margin:4px 0 0;font-size:clamp(12px,1.15vw,14px);font-weight:800;color:#7b8499;}
+  .app-drawer-close{flex:0 0 auto;width:44px;height:44px;border-radius:50%;font-size:19px;}
+  .app-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.5vw,20px);}
+  .app-tile{
+    display:flex;flex-direction:column;align-items:center;gap:clamp(4px,.6vw,8px);
+    text-decoration:none;color:#2b2b3a;text-align:center;
+    padding:clamp(4px,.6vw,8px) 2px;border-radius:24px;
+    transition:transform .12s;position:relative;
+  }
+  .app-tile:active{transform:scale(.94);}
+  .app-tile:focus-visible{outline:4px solid #F5B301;outline-offset:2px;}
+  .app-ico{
+    width:100%;max-width:min(172px, 16vh);aspect-ratio:1/1;border-radius:28%;
+    display:grid;place-items:center;line-height:1;position:relative;
+    font-size:clamp(36px,8.2vw,64px);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.45), inset 0 -5px 0 rgba(0,0,0,.12), 0 7px 0 rgba(0,0,0,.14), 0 14px 22px -12px rgba(30,40,90,.55);
+  }
+  .app-ico > span{transform:translateY(1px);filter:drop-shadow(0 3px 3px rgba(0,0,0,.18));}
+  .app-name{font-size:clamp(12.5px,1.55vw,18px);font-weight:900;letter-spacing:-.5px;line-height:1.2;word-break:keep-all;color:#2b2b3a;}
+  .app-desc{font-size:clamp(10px,1.12vw,13px);font-weight:800;color:#7b8499;line-height:1.25;word-break:keep-all;}
+  .app-ico.a1{background:linear-gradient(145deg,#FFE14D,#F59E0B);}
+  .app-ico.a2{background:linear-gradient(145deg,#60A5FA,#2563EB);}
+  .app-ico.a3{background:linear-gradient(145deg,#FB923C,#DC2626);}
+  .app-ico.a4{background:linear-gradient(145deg,#C084FC,#7E22CE);}
+  .app-ico.a5{background:linear-gradient(145deg,#4ADE80,#15803D);}
+  .app-ico.a6{background:linear-gradient(145deg,#2DD4BF,#0F766E);}
+  .app-ico.a7{background:linear-gradient(145deg,#F472B6,#BE185D);}
+  .app-ico.a8{background:linear-gradient(135deg,#FF6B6B 0%,#FFD93D 35%,#6BCB77 68%,#4D96FF 100%);}
+  .app-ico.a9{background:linear-gradient(145deg,#22D3EE,#4F46E5);}
+  .app-more{
+    margin-top:clamp(10px,1.4vw,16px);
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    text-decoration:none;color:#1E3A8A;font-weight:900;
+    font-size:clamp(12.5px,1.3vw,15px);line-height:1.35;text-align:center;word-break:keep-all;
+    background:linear-gradient(115deg,#EAF4FF,#EEF0FF);border:2.5px dashed #A9C4F5;
+    border-radius:18px;padding:12px 14px;
+    transition:transform .12s, background .2s;
+  }
+  .app-more:active{transform:translateY(2px);}
+  .app-more:focus-visible{outline:4px solid #F5B301;outline-offset:2px;}
+
 </style>
 <script>
   /* 네트워크가 없거나 이미지가 깨지면 기존 SVG 그림이 대신 나온다 */
@@ -1101,37 +1139,16 @@
       </div>
     </section>
 
-    <!-- SHORTCUTS -->
+    <!-- APP LAUNCHER -->
     <div class="shortcuts">
-      <a class="card game" id="gameLink" href="./pokemon-quiz.html" aria-label="골드·다이아 포켓몬 퀴즈 놀이터 열기">
-        <span class="game-art" aria-hidden="true">
-          <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="" onerror="pkFallback(this)">
-          <svg class="pk-fb" viewBox="0 0 100 100"><use href="#i-pikachu"/></svg>
+      <button type="button" class="card app-launcher" id="btnAppDrawer" aria-haspopup="dialog" aria-controls="appDrawer" aria-label="골드·다이아 앱 놀이터 열기 — 9개 학습·놀이 앱 한눈에 보기">
+        <span class="launch-art" aria-hidden="true">📱</span>
+        <span class="launch-txt">
+          <strong>골드·다이아 앱 놀이터</strong>
+          <small>9개 학습·놀이 앱 한눈에 보기</small>
         </span>
-        <span class="game-txt">
-          <strong>🎮 포켓몬 퀴즈</strong>
-          <small>골드·다이아 퀴즈 놀이터</small>
-        </span>
-        <span class="game-go">열기 →</span>
-      </a>
-
-      <a class="card game study" id="studyLink" href="./gold-study.html" aria-label="골드 아침 학습지 열기">
-        <span class="game-art" aria-hidden="true">📚</span>
-        <span class="game-txt">
-          <strong>📚 골드 학습지</strong>
-          <small>국어·연산·파닉스 + 스티커</small>
-        </span>
-        <span class="game-go">열기 →</span>
-      </a>
-
-      <a class="card game hanja" id="hanjaLink" href="./hanja.html" aria-label="한자 대모험 열기">
-        <span class="game-art" aria-hidden="true">✍️</span>
-        <span class="game-txt">
-          <strong>✍️ 한자 대모험</strong>
-          <small>8급 복습 · 준7급 도전</small>
-        </span>
-        <span class="game-go">열기 →</span>
-      </a>
+        <span class="launch-go">열기 →</span>
+      </button>
     </div>
 
     <!-- ROUTINE -->
@@ -1213,6 +1230,67 @@
   </div>
 </div>
 <div class="confetti" id="confetti" hidden></div>
+
+<!-- APP DRAWER (3×3) -->
+<div class="app-drawer" id="appDrawer" hidden>
+  <div class="app-drawer-sheet" role="dialog" aria-modal="true" aria-labelledby="appDrawerTitle">
+    <div class="app-drawer-head">
+      <div>
+        <h2 id="appDrawerTitle">📱 골드·다이아 앱 놀이터</h2>
+        <p class="app-drawer-sub">하고 싶은 앱을 콕 눌러 봐!</p>
+      </div>
+      <button class="icon-btn app-drawer-close" id="btnCloseAppDrawer" type="button" aria-label="앱 놀이터 닫기">✕</button>
+    </div>
+    <div class="app-grid">
+      <a class="app-tile" data-app="pokemon-quiz" href="./pokemon-quiz.html" aria-label="포켓몬 퀴즈 열기">
+        <span class="app-ico a1" aria-hidden="true"><span>🎮</span></span>
+        <span class="app-name">포켓몬 퀴즈</span>
+        <span class="app-desc">골드·다이아 퀴즈</span>
+      </a>
+      <a class="app-tile" data-app="gold-study" href="./gold-study.html" aria-label="골드 학습지 열기">
+        <span class="app-ico a2" aria-hidden="true"><span>📚</span></span>
+        <span class="app-name">골드 학습지</span>
+        <span class="app-desc">국어·연산·파닉스</span>
+      </a>
+      <a class="app-tile" data-app="hanja" href="./hanja.html" aria-label="한자 대모험 열기">
+        <span class="app-ico a3" aria-hidden="true"><span>✍️</span></span>
+        <span class="app-name">한자 대모험</span>
+        <span class="app-desc">8급·준7급 한자</span>
+      </a>
+      <a class="app-tile" data-app="opposites" href="./opposites.html" aria-label="반대말 짝꿍 열기">
+        <span class="app-ico a4" aria-hidden="true"><span>🔊</span></span>
+        <span class="app-name">반대말 짝꿍</span>
+        <span class="app-desc">영어 반대말 놀이</span>
+      </a>
+      <a class="app-tile" data-app="maze" href="./maze.html" aria-label="미로 찾기 열기">
+        <span class="app-ico a5" aria-hidden="true"><span>🧩</span></span>
+        <span class="app-name">미로 찾기</span>
+        <span class="app-desc">길 찾아 출발!</span>
+      </a>
+      <a class="app-tile" data-app="hidden-picture" href="./hidden-picture.html" aria-label="숨은그림찾기 열기">
+        <span class="app-ico a6" aria-hidden="true"><span>🔍</span></span>
+        <span class="app-name">숨은그림찾기</span>
+        <span class="app-desc">숨은 그림 콕콕</span>
+      </a>
+      <a class="app-tile" data-app="memory-cards" href="./memory-cards.html" aria-label="카드 뒤집기 열기">
+        <span class="app-ico a7" aria-hidden="true"><span>🃏</span></span>
+        <span class="app-name">카드 뒤집기</span>
+        <span class="app-desc">같은 짝 찾기</span>
+      </a>
+      <a class="app-tile" data-app="sketchbook" href="./sketchbook.html" aria-label="그림 스케치북 열기">
+        <span class="app-ico a8" aria-hidden="true"><span>🎨</span></span>
+        <span class="app-name">그림 스케치북</span>
+        <span class="app-desc">그리기 놀이</span>
+      </a>
+      <a class="app-tile" data-app="phonics-song" href="./phonics-song.html" aria-label="파닉스 송 열기">
+        <span class="app-ico a9" aria-hidden="true"><span>🎵</span></span>
+        <span class="app-name">파닉스 송</span>
+        <span class="app-desc">A~Z 알파벳 노래</span>
+      </a>
+    </div>
+    <a class="app-more" id="edugameLink" href="https://edugame.restyart.com/" target="_blank" rel="noopener">🚀 더 많은 무료 교육 게임 · 에딩 플레이(300종) 열기 ↗</a>
+  </div>
+</div>
 
 <!-- SETTINGS -->
 <div class="overlay" id="overlay" hidden>
@@ -2848,6 +2926,58 @@
   $('celebrate').addEventListener('click', function(e){
     if (e.target === $('celebrate')) hideCelebration();
   });
+
+  /* ================= app drawer (3×3 앱 놀이터) ================= */
+  var elAppDrawer = $('appDrawer');
+  var elBtnAppDrawer = $('btnAppDrawer');
+  var elBtnCloseDrawer = $('btnCloseAppDrawer');
+  var elDrawerSheet = elAppDrawer ? elAppDrawer.querySelector('.app-drawer-sheet') : null;
+  var drawerReturnFocus = null;
+
+  function openAppDrawer(){
+    if (!elAppDrawer) return;
+    drawerReturnFocus = document.activeElement;
+    elAppDrawer.hidden = false;
+    document.body.classList.add('drawer-open');
+    if (elBtnCloseDrawer) elBtnCloseDrawer.focus();
+  }
+  function closeAppDrawer(){
+    if (!elAppDrawer || elAppDrawer.hidden) return;
+    elAppDrawer.hidden = true;
+    document.body.classList.remove('drawer-open');
+    if (drawerReturnFocus && typeof drawerReturnFocus.focus === 'function') {
+      try { drawerReturnFocus.focus(); } catch (e) {}
+    }
+    drawerReturnFocus = null;
+  }
+  if (elAppDrawer && elBtnAppDrawer) {
+    elBtnAppDrawer.addEventListener('click', openAppDrawer);
+    if (elBtnCloseDrawer) elBtnCloseDrawer.addEventListener('click', closeAppDrawer);
+    elAppDrawer.addEventListener('click', function(e){
+      if (e.target === elAppDrawer) closeAppDrawer();
+    });
+    document.addEventListener('keydown', function(e){
+      if (elAppDrawer.hidden) return;
+      if (e.key === 'Escape' || e.key === 'Esc') {
+        e.preventDefault();
+        closeAppDrawer();
+        return;
+      }
+      if (e.key === 'Tab' && elDrawerSheet) {
+        var items = elDrawerSheet.querySelectorAll('a[href],button:not([disabled])');
+        if (!items.length) return;
+        var first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+    var drawerTiles = elAppDrawer.querySelectorAll('.app-tile');
+    for (var di = 0; di < drawerTiles.length; di++) {
+      drawerTiles[di].addEventListener('click', function(){
+        window.setTimeout(closeAppDrawer, 120);
+      });
+    }
+  }
 
   /* ================= boot ================= */
   function boot(){

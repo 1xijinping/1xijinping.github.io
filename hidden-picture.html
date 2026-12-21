@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F766E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>🔍 숨은그림찾기 · 골드·다이아 앱 놀이터</title>
+<style>
+  :root{
+    --ink:#1d2f33;
+    --muted:#5f7c80;
+    --teal:#0F766E;
+    --teal-deep:#115E59;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  [hidden]{display:none !important;}
+  body{
+    font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#CFF6F1 0%,#E8FBFF 42%,#FFF9EA 100%);
+    background-attachment:fixed;
+    min-height:100vh;min-height:100dvh;
+    padding:10px clamp(10px,2vw,24px) 22px;
+    -webkit-text-size-adjust:100%;
+    -webkit-user-select:none;user-select:none;
+    overflow-x:hidden;
+    touch-action:manipulation;
+  }
+  .wrap{max-width:1080px;margin:0 auto;}
+  .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 2px 8px;}
+  .back{
+    display:inline-flex;align-items:center;gap:4px;text-decoration:none;
+    font-weight:900;font-size:clamp(13px,1.5vw,16px);color:#0F766E;
+    background:#fff;border:2px solid #A7E3DC;border-radius:999px;
+    padding:9px 14px;box-shadow:0 4px 0 rgba(15,118,110,.16);
+    transition:transform .12s;
+  }
+  .back:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(15,118,110,.16);}
+  .title{margin:0;font-size:clamp(19px,2.6vw,30px);font-weight:900;letter-spacing:-.8px;line-height:1.15;word-break:keep-all;}
+  .title small{display:block;font-size:clamp(11px,1.2vw,14px);font-weight:800;color:var(--muted);letter-spacing:-.3px;margin-top:2px;}
+  .spacer{flex:1 1 auto;}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;font-weight:900;
+    font-size:clamp(14px,1.5vw,17px);color:#7a4a00;background:#FFF3C4;
+    border:2px solid #FFD95A;border-radius:999px;padding:8px 13px;white-space:nowrap;
+  }
+  .sound-btn{
+    font-family:inherit;cursor:pointer;font-weight:900;font-size:clamp(13px,1.4vw,16px);
+    border:2px solid #A7E3DC;background:#fff;color:#0F766E;border-radius:999px;
+    padding:9px 14px;box-shadow:0 4px 0 rgba(15,118,110,.16);white-space:nowrap;
+    transition:transform .12s, background .2s;
+  }
+  .sound-btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(15,118,110,.16);}
+  .sound-btn.off{background:#EEF1F0;color:#8b9793;border-color:#DCE2E0;box-shadow:0 4px 0 rgba(80,90,90,.1);}
+  .sound-btn:focus-visible,.back:focus-visible,.tab:focus-visible,.big-btn:focus-visible{outline:4px solid #FFD95A;outline-offset:2px;}
+
+  /* ---------- 스테이지 탭 ---------- */
+  .tabs{
+    display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:4px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{
+    font-family:inherit;cursor:pointer;border:2px solid #BDE7E1;background:#fff;color:#2f5a58;
+    font-weight:900;font-size:clamp(12.5px,1.45vw,16px);white-space:nowrap;
+    border-radius:999px;padding:9px 15px;box-shadow:0 4px 0 rgba(15,118,110,.12);
+    transition:transform .12s, background .18s, color .18s, border-color .18s;
+  }
+  .tab.on{background:#0F766E;color:#fff;border-color:#0F766E;box-shadow:0 4px 0 #115E59;}
+  .tab:active{transform:translateY(2px);}
+
+  /* ---------- 미션 바 ---------- */
+  .mission{
+    background:#fff;border-radius:24px;padding:10px 14px;margin-bottom:10px;
+    box-shadow:0 6px 0 rgba(15,118,110,.10), 0 18px 30px -24px rgba(20,70,70,.5);
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+  .mission-label{
+    font-weight:900;font-size:clamp(13px,1.45vw,16px);color:#0F766E;white-space:nowrap;
+    display:flex;align-items:center;gap:6px;
+  }
+  .mission-progress{
+    font-weight:900;font-size:clamp(12px,1.3vw,14px);color:#8a5a00;background:#FFF3C4;
+    border:2px solid #FFD95A;border-radius:999px;padding:4px 11px;white-space:nowrap;
+  }
+  .chips{display:flex;gap:7px;flex-wrap:wrap;flex:1 1 auto;}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;font-weight:900;
+    font-size:clamp(12.5px,1.45vw,16px);color:#254a4c;background:#ECFBF8;
+    border:2px solid #BDE7E1;border-radius:999px;padding:6px 12px 6px 9px;
+    transition:background .2s, border-color .2s, color .2s, transform .2s;
+    word-break:keep-all;
+  }
+  .chip .ce{font-size:1.35em;line-height:1;}
+  .chip.found{background:#E3FFE9;border-color:#7EDC9A;color:#1E7A45;}
+  .chip.found .cname{text-decoration:line-through;text-decoration-thickness:2px;}
+  .chip.found::before{content:"✅";font-size:.95em;}
+  .chip.found .ce{display:none;}
+
+  /* ---------- 장면 ---------- */
+  .stage-wrap{display:flex;justify-content:center;}
+  .scene{
+    position:relative;width:min(100%, calc((100vh - 250px) * 1.3333), 960px);
+    width:min(100%, calc((100dvh - 250px) * 1.3333), 960px);
+    aspect-ratio:4 / 3;
+    border-radius:30px;overflow:hidden;isolation:isolate;
+    box-shadow:0 9px 0 rgba(15,118,110,.16), 0 30px 46px -26px rgba(20,70,70,.6), inset 0 0 0 4px rgba(255,255,255,.65);
+    touch-action:manipulation;
+    background:#CDEFFF;
+  }
+  .scene[data-theme="forest"]{
+    background:linear-gradient(180deg,#9EDCFF 0%,#C9F0FF 34%,#E2F8C8 58%,#9EDB7A 100%);
+  }
+  .scene[data-theme="forest"]::before{
+    content:"";position:absolute;left:-10%;right:-10%;bottom:-30%;height:64%;
+    background:radial-gradient(46% 70% at 24% 46%,#8ED86F 0 99%,transparent 100%),
+               radial-gradient(52% 80% at 78% 52%,#6CC35C 0 99%,transparent 100%);
+    pointer-events:none;z-index:0;
+  }
+  .scene[data-theme="sea"]{
+    background:linear-gradient(180deg,#63D6F6 0%,#1E9BE0 40%,#0C5DA8 78%,#0A4C8E 100%);
+  }
+  .scene[data-theme="sea"]::before{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(circle at 14% 26%, rgba(255,255,255,.26) 0 7px, transparent 8px),
+      radial-gradient(circle at 32% 64%, rgba(255,255,255,.18) 0 11px, transparent 12px),
+      radial-gradient(circle at 68% 10%, rgba(255,255,255,.22) 0 5px, transparent 6px),
+      radial-gradient(circle at 90% 30%, rgba(255,255,255,.2) 0 9px, transparent 10px),
+      radial-gradient(circle at 56% 70%, rgba(255,255,255,.14) 0 6px, transparent 7px),
+      radial-gradient(circle at 8% 88%, rgba(255,255,255,.16) 0 10px, transparent 11px),
+      linear-gradient(90deg, rgba(255,255,255,.14) 0 3%, transparent 3% 12%, rgba(255,255,255,.10) 12% 15%, transparent 15% 30%, rgba(255,255,255,.12) 30% 33%, transparent 33% 100%);
+  }
+  .scene[data-theme="sea"]::after{
+    content:"";position:absolute;left:-2%;right:-2%;bottom:-10%;height:24%;
+    background:radial-gradient(60% 100% at 30% 100%,#F3DFA2 0 99%,transparent 100%),
+               radial-gradient(70% 100% at 78% 100%,#EBD28C 0 99%,transparent 100%);
+    pointer-events:none;z-index:0;
+  }
+  .scene[data-theme="space"]{
+    background:
+      radial-gradient(90% 80% at 82% 8%, rgba(115,80,220,.55) 0%, transparent 62%),
+      radial-gradient(80% 90% at 8% 92%, rgba(22,110,190,.5) 0%, transparent 58%),
+      linear-gradient(160deg,#0B1030 0%,#141B4D 52%,#1B1240 100%);
+  }
+  .scene[data-theme="space"]::before{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.9;
+    background-image:
+      radial-gradient(1.7px 1.7px at 24px 36px, #ffffff 50%, transparent 52%),
+      radial-gradient(1.3px 1.3px at 128px 82px, #cfe4ff 50%, transparent 52%),
+      radial-gradient(2.2px 2.2px at 210px 150px, #fff3c4 50%, transparent 52%),
+      radial-gradient(1.4px 1.4px at 70px 190px, #ffffff 50%, transparent 52%),
+      radial-gradient(1.2px 1.2px at 168px 22px, #d6c8ff 50%, transparent 52%);
+    background-size:260px 230px;
+  }
+  .scene[data-theme="dino"]{
+    background:linear-gradient(180deg,#FFE7AE 0%,#FFD28E 30%,#C9EE9B 56%,#8FD46A 100%);
+  }
+  .scene[data-theme="dino"]::before{
+    content:"";position:absolute;left:-10%;right:-10%;bottom:-32%;height:62%;
+    background:radial-gradient(48% 70% at 22% 44%,#7FCE62 0 99%,transparent 100%),
+               radial-gradient(54% 80% at 76% 50%,#62BB55 0 99%,transparent 100%);
+    pointer-events:none;z-index:0;
+  }
+
+  .layer{position:absolute;inset:0;z-index:1;}
+  .decor{
+    position:absolute;transform:translate(-50%,-50%);pointer-events:none;
+    width:calc(var(--s) * var(--u));height:calc(var(--s) * var(--u));
+    font-size:calc(var(--s) * var(--u) * 0.86);line-height:1;
+    display:grid;place-items:center;opacity:.92;z-index:1;
+    filter:drop-shadow(0 6px 6px rgba(0,0,0,.12));
+  }
+  .scene[data-theme="space"] .decor{opacity:.55;}
+
+  .item{
+    position:absolute;transform:translate(-50%,-50%) rotate(calc(var(--r, 0) * 1deg));
+    width:calc(var(--s) * var(--u));height:calc(var(--s) * var(--u));
+    padding:0;border:none;background:transparent;cursor:pointer;
+    display:grid;place-items:center;line-height:1;
+    font-family:inherit;font-size:calc(var(--s) * var(--u) * 0.8);
+    z-index:2;border-radius:50%;
+    transition:transform .15s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .item .emo{
+    display:block;line-height:1;pointer-events:none;
+    filter:drop-shadow(0 3px 4px rgba(0,0,0,.28)) drop-shadow(0 0 2px rgba(255,255,255,.75));
+  }
+  .item:active{transform:translate(-50%,-50%) rotate(calc(var(--r, 0) * 1deg)) scale(.9);}
+  .item:focus-visible{outline:4px solid #FFD95A;outline-offset:2px;}
+  .item.found{cursor:default;z-index:3;animation:foundPop .5s cubic-bezier(.2,1.6,.45,1);}
+  .item.found .emo{filter:drop-shadow(0 0 12px rgba(255,214,74,.95)) drop-shadow(0 3px 4px rgba(0,0,0,.25));}
+  .item.found::after{
+    content:"";position:absolute;inset:-12%;border-radius:50%;
+    border:clamp(3px,0.5vw,5px) solid #FF3B5C;
+    box-shadow:0 0 0 2px rgba(255,255,255,.85), inset 0 0 14px rgba(255,255,255,.4);
+    animation:ringIn .45s cubic-bezier(.2,1.6,.45,1) both;pointer-events:none;
+  }
+  .item.wrong{animation:wiggle .38s ease;}
+  @keyframes foundPop{0%{transform:translate(-50%,-50%) rotate(calc(var(--r, 0) * 1deg)) scale(1);}45%{transform:translate(-50%,-50%) rotate(calc(var(--r, 0) * 1deg)) scale(1.22);}100%{transform:translate(-50%,-50%) rotate(calc(var(--r, 0) * 1deg)) scale(1);}}
+  @keyframes ringIn{from{transform:scale(1.9);opacity:0;}to{transform:scale(1);opacity:1;}}
+  @keyframes wiggle{0%,100%{transform:translate(-50%,-50%) rotate(calc(var(--r, 0) * 1deg));}25%{transform:translate(-50%,-50%) rotate(calc((var(--r, 0) - 10) * 1deg));}65%{transform:translate(-50%,-50%) rotate(calc((var(--r, 0) + 10) * 1deg));}}
+
+  .spark{
+    position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:4;
+    font-size:calc(var(--u) * 6);line-height:1;
+    animation:sparkOut .85s ease-out forwards;
+  }
+  @keyframes sparkOut{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.4);}
+    35%{opacity:1;transform:translate(calc(-50% + var(--dx, 0) * 1px), calc(-50% + var(--dy, 0) * 1px)) scale(1.1);}
+    100%{opacity:0;transform:translate(calc(-50% + var(--dx, 0) * 1.8px), calc(-50% + var(--dy, 0) * 1.8px + 10px)) scale(.7);}
+  }
+  .wrong-pop{
+    position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:4;
+    font-weight:900;font-size:clamp(12px,1.4vw,15px);color:#D14B4B;white-space:nowrap;
+    background:#fff;border:2px solid #FFC9C9;border-radius:999px;padding:3px 11px;
+    box-shadow:0 3px 0 rgba(200,60,60,.15);
+    animation:wrongUp .8s ease-out forwards;
+  }
+  @keyframes wrongUp{
+    0%{opacity:0;transform:translate(-50%,-60%) scale(.7);}
+    20%{opacity:1;transform:translate(-50%,-110%) scale(1.05);}
+    100%{opacity:0;transform:translate(-50%,-190%) scale(1);}
+  }
+  .ripple{
+    position:absolute;width:calc(var(--u) * 16);height:calc(var(--u) * 16);
+    transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:3;
+    border:3px solid rgba(255,90,90,.75);animation:rippleOut .5s ease-out forwards;
+  }
+  @keyframes rippleOut{from{transform:translate(-50%,-50%) scale(.4);opacity:.9;}to{transform:translate(-50%,-50%) scale(1.5);opacity:0;}}
+
+  /* ---------- 축하 화면 ---------- */
+  .celebrate{
+    position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:12px;
+    background:rgba(12,40,40,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    animation:fadeIn .25s ease both;
+  }
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+  .celebrate-card{
+    background:linear-gradient(165deg,#FFFFFF,#FFF8DC);border-radius:30px;text-align:center;
+    padding:clamp(16px,2.4vw,30px) clamp(18px,3vw,38px);
+    box-shadow:0 24px 50px -16px rgba(0,0,0,.5), inset 0 2px 0 #fff;
+    animation:popIn .5s cubic-bezier(.2,1.6,.45,1) both;max-width:96%;
+  }
+  @keyframes popIn{from{transform:scale(.55);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .celebrate-emoji{font-size:clamp(34px,6vw,58px);line-height:1.15;}
+  .celebrate-card h2{margin:4px 0 4px;font-size:clamp(20px,3vw,32px);font-weight:900;color:#0F766E;letter-spacing:-.7px;}
+  .celebrate-card p{margin:0 0 14px;font-weight:800;color:#587478;font-size:clamp(12.5px,1.6vw,17px);word-break:keep-all;}
+  .celebrate-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+  .big-btn{
+    font-family:inherit;cursor:pointer;border:none;font-weight:900;color:#fff;background:#0F766E;
+    border-radius:999px;padding:12px 20px;font-size:clamp(14px,1.7vw,18px);
+    box-shadow:0 5px 0 var(--teal-deep);transition:transform .12s;white-space:nowrap;
+    touch-action:manipulation;
+  }
+  .big-btn:active{transform:translateY(2px);box-shadow:0 3px 0 var(--teal-deep);}
+  .big-btn.ghost{background:#fff;color:#0F766E;box-shadow:0 5px 0 #A7E3DC;}
+  .big-btn.ghost:active{box-shadow:0 3px 0 #A7E3DC;}
+
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden;}
+  .confetti i{position:absolute;top:-8vh;font-style:normal;font-size:clamp(18px,2.6vw,30px);animation:fall linear forwards;}
+  @keyframes fall{0%{transform:translateY(0) rotate(0);opacity:1;}100%{transform:translateY(118vh) rotate(400deg);opacity:.85;}}
+
+  @media (max-width:640px){
+    .mission{padding:8px 10px;border-radius:20px;gap:6px;}
+    .chip{padding:5px 10px 5px 8px;}
+    .scene{width:100%;aspect-ratio:1 / 1;}
+    .tabs{flex-wrap:wrap;overflow:visible;}
+    .tab{padding:8px 12px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="./index.html">← 루틴으로</a>
+    <h1 class="title">🔍 숨은그림찾기<small>미션 그림을 장면에서 콕콕 찾아보세요!</small></h1>
+    <div class="spacer"></div>
+    <span class="pill" aria-label="모은 별">⭐ <span id="starCount">0</span></span>
+    <button type="button" class="sound-btn" id="btnSound" aria-pressed="true">🔊 소리 켜짐</button>
+  </header>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="스테이지 고르기"></div>
+
+  <div class="mission" aria-label="찾아야 할 그림">
+    <span class="mission-label">🔎 찾아야 할 그림</span>
+    <span class="mission-progress" id="progress">0 / 0</span>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="scene" id="scene" data-theme="forest">
+      <div class="layer" id="layer"></div>
+      <div class="celebrate" id="celebrate" hidden>
+        <div class="celebrate-card" role="dialog" aria-modal="true" aria-label="다 찾았어요">
+          <div class="celebrate-emoji" aria-hidden="true">🎉✨🏆</div>
+          <h2>다 찾았어요!</h2>
+          <p id="celebrateText">숨은 그림을 모두 찾았어요. 정말 잘했어요!</p>
+          <div class="celebrate-btns">
+            <button type="button" class="big-btn" id="btnNextStage">다음 스테이지 ➡️</button>
+            <button type="button" class="big-btn ghost" id="btnReplay">다시 찾기 🔄</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="confetti" id="confetti" hidden></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ===================== 스테이지 데이터 ===================== */
+  /* x: 가로 위치(%), y: 세로 위치(%), s: 크기(가로 기준 %), r: 기울기(도) — 서로 겹치지 않게 손으로 배치했어요 */
+  var STAGES = [
+    {
+      id: 'forest', name: '숲속 소풍', tab: '🌲 숲속 소풍',
+      targets: [
+        { id:'butterfly', emoji:'🦋', name:'나비', x:22, y:20, s:12, r:-8 },
+        { id:'ladybug', emoji:'🐞', name:'무당벌레', x:72, y:24, s:10, r:6 },
+        { id:'strawberry', emoji:'🍓', name:'딸기', x:14, y:76, s:12, r:-5 },
+        { id:'squirrel', emoji:'🐿️', name:'다람쥐', x:84, y:58, s:13, r:0 },
+        { id:'bee', emoji:'🐝', name:'꿀벌', x:44, y:50, s:11, r:10 }
+      ],
+      decoys: [
+        { emoji:'🍄', x:57, y:18, s:12, r:0 },
+        { emoji:'🌷', x:36, y:80, s:11, r:0 },
+        { emoji:'🐜', x:60, y:82, s:9, r:0 },
+        { emoji:'🪵', x:22, y:48, s:13, r:-4 },
+        { emoji:'🦔', x:88, y:22, s:12, r:4 },
+        { emoji:'🌼', x:42, y:30, s:9, r:0 }
+      ],
+      decor: [
+        { emoji:'🌳', x:5, y:93, s:22 },
+        { emoji:'🌲', x:96, y:92, s:24 },
+        { emoji:'☁️', x:50, y:7, s:13 },
+        { emoji:'☀️', x:94, y:8, s:12 }
+      ]
+    },
+    {
+      id: 'sea', name: '바닷속 탐험', tab: '🌊 바닷속 탐험',
+      targets: [
+        { id:'octopus', emoji:'🐙', name:'문어', x:20, y:26, s:13, r:0 },
+        { id:'crab', emoji:'🦀', name:'게', x:80, y:78, s:12, r:-4 },
+        { id:'shell', emoji:'🐚', name:'조개', x:46, y:82, s:10, r:6 },
+        { id:'turtle', emoji:'🐢', name:'거북이', x:82, y:24, s:13, r:0 },
+        { id:'puffer', emoji:'🐡', name:'복어', x:25, y:60, s:11, r:0 }
+      ],
+      decoys: [
+        { emoji:'🐠', x:52, y:20, s:11, r:0 },
+        { emoji:'🐟', x:12, y:44, s:10, r:0 },
+        { emoji:'🦐', x:65, y:52, s:9, r:8 },
+        { emoji:'🪸', x:90, y:48, s:11, r:0 },
+        { emoji:'🌿', x:38, y:40, s:10, r:-6 },
+        { emoji:'🐬', x:60, y:78, s:13, r:0 }
+      ],
+      decor: [
+        { emoji:'🫧', x:7, y:10, s:10 },
+        { emoji:'🫧', x:93, y:12, s:7 },
+        { emoji:'🫧', x:72, y:8, s:6 }
+      ]
+    },
+    {
+      id: 'space', name: '우주 여행', tab: '🚀 우주 여행',
+      targets: [
+        { id:'alien', emoji:'👽', name:'외계인', x:24, y:30, s:12, r:0 },
+        { id:'ufo', emoji:'🛸', name:'UFO', x:72, y:24, s:13, r:-6 },
+        { id:'comet', emoji:'☄️', name:'혜성', x:14, y:72, s:12, r:0 },
+        { id:'planet', emoji:'🪐', name:'행성', x:84, y:66, s:14, r:8 },
+        { id:'moon', emoji:'🌙', name:'달', x:46, y:16, s:12, r:-10 }
+      ],
+      decoys: [
+        { emoji:'⭐', x:52, y:48, s:9, r:0 },
+        { emoji:'🌟', x:34, y:56, s:9, r:0 },
+        { emoji:'💫', x:62, y:56, s:9, r:0 },
+        { emoji:'🛰️', x:88, y:36, s:10, r:0 },
+        { emoji:'🌍', x:80, y:88, s:11, r:0 },
+        { emoji:'🔭', x:50, y:82, s:11, r:0 }
+      ],
+      decor: []
+    },
+    {
+      id: 'dino', name: '공룡 나라', tab: '🦕 공룡 나라',
+      targets: [
+        { id:'brachio', emoji:'🦕', name:'긴목 공룡', x:20, y:32, s:14, r:0 },
+        { id:'trex', emoji:'🦖', name:'티라노', x:78, y:40, s:14, r:0 },
+        { id:'egg', emoji:'🥚', name:'공룡 알', x:46, y:80, s:10, r:0 },
+        { id:'bone', emoji:'🦴', name:'공룡 뼈', x:14, y:78, s:11, r:-12 },
+        { id:'nest', emoji:'🪺', name:'둥지', x:88, y:82, s:10, r:0 },
+        { id:'volcano', emoji:'🌋', name:'화산', x:50, y:16, s:12, r:0 }
+      ],
+      decoys: [
+        { emoji:'🐊', x:48, y:46, s:11, r:0 },
+        { emoji:'🐢', x:36, y:56, s:9, r:0 },
+        { emoji:'🌴', x:93, y:56, s:11, r:0 },
+        { emoji:'🪨', x:66, y:82, s:10, r:0 },
+        { emoji:'🌿', x:8, y:52, s:9, r:0 },
+        { emoji:'🐉', x:34, y:14, s:10, r:0 }
+      ],
+      decor: [
+        { emoji:'☁️', x:10, y:9, s:11 },
+        { emoji:'☁️', x:86, y:10, s:9 }
+      ]
+    }
+  ];
+
+  /* ===================== 저장 ===================== */
+  var STAR_KEY = 'kids.hidden.stars.v1';
+  var SOUND_KEY = 'kids.hidden.sound.v1';
+  function readStore(k, def){ try { var v = window.localStorage.getItem(k); return v === null ? def : v; } catch(e){ return def; } }
+  function writeStore(k, v){ try { window.localStorage.setItem(k, String(v)); } catch(e){} }
+
+  var soundOn = readStore(SOUND_KEY, '1') !== '0';
+  var stars = parseInt(readStore(STAR_KEY, '0'), 10);
+  if (!isFinite(stars) || stars < 0) stars = 0;
+
+  /* ===================== 효과음 (Web Audio) ===================== */
+  var SFX = (function(){
+    var ctx = null;
+    function audio(){
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!ctx) ctx = new AC();
+        if (ctx.state === 'suspended' && ctx.resume) { try { ctx.resume().catch(function(){}); } catch(e){} }
+        return ctx;
+      } catch(e){ return null; }
+    }
+    function tone(freq, start, dur, type, vol){
+      if (!soundOn) return;
+      var c = audio(); if (!c) return;
+      try {
+        var t0 = c.currentTime + (start || 0);
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, t0);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(vol || 0.16, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.connect(g); g.connect(c.destination);
+        o.start(t0); o.stop(t0 + dur + 0.05);
+      } catch(e){}
+    }
+    return {
+      unlock: audio,
+      found: function(){ tone(784, 0, 0.13, 'triangle', 0.18); tone(1046.5, 0.08, 0.2, 'triangle', 0.17); },
+      /* 가벼운 띠용~ (내려가는 소리) */
+      wrong: function(){
+        if (!soundOn) return;
+        var c = audio(); if (!c) return;
+        try {
+          var t0 = c.currentTime;
+          var o = c.createOscillator(), g = c.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(420, t0);
+          o.frequency.exponentialRampToValueAtTime(190, t0 + 0.24);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3);
+          o.connect(g); g.connect(c.destination);
+          o.start(t0); o.stop(t0 + 0.34);
+        } catch(e){}
+      },
+      fanfare: function(){ [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function(f, i){ tone(f, i * 0.09, 0.28, 'triangle', 0.18); }); }
+    };
+  })();
+
+  /* ===================== 칭찬 말하기 (Web Speech API, 있으면) ===================== */
+  var speechOK = (typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined');
+  function speakKo(text){
+    if (!soundOn || !speechOK) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new window.SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR';
+      u.rate = 0.95;
+      u.pitch = 1.12;
+      window.speechSynthesis.speak(u);
+    } catch(e){}
+  }
+
+  /* ===================== DOM ===================== */
+  function $(id){ return document.getElementById(id); }
+  var scene = $('scene'), layer = $('layer'), tabsEl = $('tabs'), chipsEl = $('chips'), progressEl = $('progress');
+  var celebrate = $('celebrate'), celebrateText = $('celebrateText');
+  var elStar = $('starCount'), elSound = $('btnSound'), confettiBox = $('confetti');
+
+  function renderSound(){
+    elSound.textContent = soundOn ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
+    elSound.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    elSound.classList.toggle('off', !soundOn);
+  }
+  function renderStars(){ elStar.textContent = String(stars); }
+  elSound.addEventListener('click', function(){
+    soundOn = !soundOn;
+    writeStore(SOUND_KEY, soundOn ? '1' : '0');
+    if (!soundOn && speechOK) { try { window.speechSynthesis.cancel(); } catch(e){} }
+    if (soundOn) { SFX.unlock(); SFX.found(); }
+    renderSound();
+  });
+  renderSound();
+  renderStars();
+
+  /* ===================== 상태 ===================== */
+  var stageIdx = 0;
+  var found = {}; /* id -> true */
+  var foundCount = 0;
+  var completed = false;
+
+  /* ===================== 크기 단위(--u) 맞추기 ===================== */
+  function updateUnit(){
+    var w = scene.clientWidth || 320;
+    scene.style.setProperty('--u', (w / 100) + 'px');
+  }
+  if (typeof window.ResizeObserver !== 'undefined') {
+    try { new window.ResizeObserver(function(){ updateUnit(); }).observe(scene); } catch(e){}
+  }
+  window.addEventListener('resize', updateUnit);
+  window.addEventListener('orientationchange', function(){ window.setTimeout(updateUnit, 120); });
+
+  /* ===================== 그리기 ===================== */
+  function renderTabs(){
+    tabsEl.innerHTML = '';
+    STAGES.forEach(function(s, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tab' + (i === stageIdx ? ' on' : '');
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', i === stageIdx ? 'true' : 'false');
+      b.setAttribute('data-stage', s.id);
+      b.textContent = s.tab;
+      b.addEventListener('click', function(){ SFX.unlock(); SFX.found(); renderStage(i); });
+      tabsEl.appendChild(b);
+    });
+  }
+
+  function renderChips(){
+    var stage = STAGES[stageIdx];
+    chipsEl.innerHTML = '';
+    stage.targets.forEach(function(t){
+      var c = document.createElement('span');
+      c.className = 'chip' + (found[t.id] ? ' found' : '');
+      c.setAttribute('data-chip', t.id);
+      var ce = document.createElement('span'); ce.className = 'ce'; ce.setAttribute('aria-hidden', 'true'); ce.textContent = t.emoji;
+      var cn = document.createElement('span'); cn.className = 'cname'; cn.textContent = t.name;
+      c.appendChild(ce); c.appendChild(cn);
+      chipsEl.appendChild(c);
+    });
+    progressEl.textContent = foundCount + ' / ' + stage.targets.length;
+  }
+
+  function makeItem(def, role, id, name){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'item';
+    b.setAttribute('data-role', role);
+    if (id) b.setAttribute('data-id', id);
+    b.setAttribute('data-name', name || '');
+    b.setAttribute('aria-label', role === 'target' ? (name + ' 찾기') : '그림');
+    b.style.left = def.x + '%';
+    b.style.top = def.y + '%';
+    b.style.setProperty('--s', def.s);
+    b.style.setProperty('--r', def.r || 0);
+    var emo = document.createElement('span');
+    emo.className = 'emo'; emo.setAttribute('aria-hidden', 'true'); emo.textContent = def.emoji;
+    b.appendChild(emo);
+    return b;
+  }
+
+  function renderStage(idx){
+    stageIdx = (idx + STAGES.length) % STAGES.length;
+    var stage = STAGES[stageIdx];
+    found = {}; foundCount = 0; completed = false;
+    celebrate.hidden = true;
+    celebrateText.textContent = '숨은 그림을 모두 찾았어요. 정말 잘했어요!';
+    scene.setAttribute('data-theme', stage.id);
+    layer.innerHTML = '';
+
+    (stage.decor || []).forEach(function(d){
+      var el = document.createElement('div');
+      el.className = 'decor'; el.setAttribute('aria-hidden', 'true');
+      el.style.left = d.x + '%'; el.style.top = d.y + '%';
+      el.style.setProperty('--s', d.s);
+      el.textContent = d.emoji;
+      layer.appendChild(el);
+    });
+    stage.decoys.forEach(function(d){ layer.appendChild(makeItem(d, 'decoy', null, '')); });
+    stage.targets.forEach(function(t){ layer.appendChild(makeItem(t, 'target', t.id, t.name)); });
+
+    renderTabs();
+    renderChips();
+    updateUnit();
+  }
+
+  /* ===================== 찾기 / 오답 ===================== */
+  function sparkleAt(item){
+    var x = parseFloat(item.style.left), y = parseFloat(item.style.top);
+    var offs = [[-9, -7], [10, -6], [0, -13], [-8, 8]];
+    offs.forEach(function(o, i){
+      var sp = document.createElement('span');
+      sp.className = 'spark';
+      sp.setAttribute('aria-hidden', 'true');
+      sp.textContent = i % 2 === 0 ? '✨' : '⭐';
+      sp.style.left = (x + o[0]) + '%';
+      sp.style.top = (y + o[1] * 0.75) + '%';
+      sp.style.setProperty('--dx', o[0] * 1.2);
+      sp.style.setProperty('--dy', o[1] * 1.2);
+      layer.appendChild(sp);
+      window.setTimeout(function(){ if (sp.parentNode) sp.parentNode.removeChild(sp); }, 950);
+    });
+  }
+
+  function onFound(item, targetId){
+    var stage = STAGES[stageIdx];
+    var t = null;
+    for (var i = 0; i < stage.targets.length; i++) if (stage.targets[i].id === targetId) t = stage.targets[i];
+    if (!t || found[targetId]) return;
+    found[targetId] = true;
+    foundCount++;
+    item.classList.add('found');
+    item.setAttribute('aria-disabled', 'true');
+    sparkleAt(item);
+    SFX.found();
+    speakKo('찾았다! ' + t.name + '!');
+    renderChips();
+    if (foundCount >= stage.targets.length) {
+      completed = true;
+      window.setTimeout(finishStage, 650);
+    }
+  }
+
+  function finishStage(){
+    if (!completed) return;
+    stars++;
+    writeStore(STAR_KEY, stars);
+    renderStars();
+    SFX.fanfare();
+    speakKo('다 찾았어요! 정말 잘했어요!');
+    celebrate.hidden = false;
+    burstConfetti();
+  }
+
+  function burstConfetti(){
+    confettiBox.hidden = false;
+    confettiBox.innerHTML = '';
+    var emojis = ['🎉','⭐','✨','🎈','🌟','💛','🏆'];
+    for (var i = 0; i < 28; i++) {
+      var s = document.createElement('i');
+      s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      s.style.left = Math.round(Math.random() * 96) + '%';
+      s.style.animationDuration = (1.3 + Math.random() * 1.2) + 's';
+      s.style.animationDelay = (Math.random() * 0.4) + 's';
+      confettiBox.appendChild(s);
+    }
+    window.setTimeout(function(){ confettiBox.hidden = true; confettiBox.innerHTML = ''; }, 3000);
+  }
+
+  function wrongAt(px, py, item){
+    SFX.wrong();
+    if (item) {
+      item.classList.remove('wrong');
+      void item.offsetWidth;
+      item.classList.add('wrong');
+      window.setTimeout(function(){ item.classList.remove('wrong'); }, 420);
+    }
+    var pop = document.createElement('span');
+    pop.className = 'wrong-pop';
+    pop.setAttribute('aria-hidden', 'true');
+    pop.textContent = '띠용~ 🙈';
+    pop.style.left = px + '%';
+    pop.style.top = Math.max(8, py) + '%';
+    layer.appendChild(pop);
+    var rip = document.createElement('span');
+    rip.className = 'ripple';
+    rip.setAttribute('aria-hidden', 'true');
+    rip.style.left = px + '%';
+    rip.style.top = py + '%';
+    layer.appendChild(rip);
+    window.setTimeout(function(){
+      if (pop.parentNode) pop.parentNode.removeChild(pop);
+      if (rip.parentNode) rip.parentNode.removeChild(rip);
+    }, 850);
+  }
+
+  scene.addEventListener('click', function(e){
+    SFX.unlock();
+    var item = e.target && e.target.closest ? e.target.closest('.item') : null;
+    var rect = layer.getBoundingClientRect();
+    var px = rect.width ? ((e.clientX - rect.left) / rect.width) * 100 : 50;
+    var py = rect.height ? ((e.clientY - rect.top) / rect.height) * 100 : 50;
+    if (item) {
+      if (item.getAttribute('data-role') === 'target') {
+        if (item.classList.contains('found')) return; /* 이미 찾은 그림은 조용히 넘어가요 */
+        onFound(item, item.getAttribute('data-id'));
+        return;
+      }
+      wrongAt(px, py, item);
+      return;
+    }
+    if (e.target && e.target.closest && e.target.closest('.celebrate')) return;
+    wrongAt(px, py, null);
+  });
+
+  /* ===================== 다음 스테이지 / 다시 찾기 ===================== */
+  $('btnNextStage').addEventListener('click', function(){
+    SFX.unlock(); SFX.found();
+    renderStage(stageIdx + 1);
+  });
+  $('btnReplay').addEventListener('click', function(){
+    SFX.unlock(); SFX.found();
+    renderStage(stageIdx);
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && speechOK) { try { window.speechSynthesis.cancel(); } catch(e){} }
+  });
+
+  /* ===================== 시작 ===================== */
+  renderStage(0);
+})();
+</script>
+</body>
+</html>

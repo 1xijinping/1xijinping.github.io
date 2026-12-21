@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7C3AED">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>🔊 반대말 짝꿍 · 골드·다이아 앱 놀이터</title>
+<style>
+  :root{
+    --ink:#2b2540;
+    --muted:#7a7398;
+    --card:#ffffff;
+    --line:#e9e3ff;
+    --radius:28px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  [hidden]{display:none !important;}
+  body{
+    font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#EDE4FF 0%,#F6F0FF 38%,#FFF7EA 100%);
+    background-attachment:fixed;
+    min-height:100vh;min-height:100dvh;
+    padding:10px clamp(10px,2vw,24px) 28px;
+    -webkit-text-size-adjust:100%;
+    -webkit-user-select:none;user-select:none;
+    overflow-x:hidden;
+    touch-action:manipulation;
+  }
+  .wrap{max-width:1080px;margin:0 auto;}
+  .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 2px 12px;}
+  .back{
+    display:inline-flex;align-items:center;gap:4px;text-decoration:none;
+    font-weight:900;font-size:clamp(13px,1.5vw,16px);color:#5b2ea8;
+    background:#fff;border:2px solid #D9C9FF;border-radius:999px;
+    padding:9px 14px;box-shadow:0 4px 0 rgba(91,46,168,.16);
+    transition:transform .12s;
+  }
+  .back:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(91,46,168,.16);}
+  .title{margin:0;font-size:clamp(19px,2.6vw,30px);font-weight:900;letter-spacing:-.8px;line-height:1.15;word-break:keep-all;}
+  .title small{display:block;font-size:clamp(11px,1.2vw,14px);font-weight:800;color:var(--muted);letter-spacing:-.3px;margin-top:2px;}
+  .spacer{flex:1 1 auto;}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;font-weight:900;
+    font-size:clamp(14px,1.5vw,17px);color:#7a4a00;background:#FFF3C4;
+    border:2px solid #FFD95A;border-radius:999px;padding:8px 13px;white-space:nowrap;
+  }
+  .sound-btn{
+    font-family:inherit;cursor:pointer;font-weight:900;font-size:clamp(13px,1.4vw,16px);
+    border:2px solid #C9B8FF;background:#fff;color:#4c2a9a;border-radius:999px;
+    padding:9px 14px;box-shadow:0 4px 0 rgba(76,42,154,.16);white-space:nowrap;
+    transition:transform .12s, background .2s;
+  }
+  .sound-btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(76,42,154,.16);}
+  .sound-btn.off{background:#EFECF6;color:#8d88a3;border-color:#DDD7EC;box-shadow:0 4px 0 rgba(80,80,110,.12);}
+  .sound-btn:focus-visible,.back:focus-visible,.mode-tab:focus-visible,.nav-btn:focus-visible,.word-card:focus-visible,.opt:focus-visible{outline:4px solid #FFD95A;outline-offset:2px;}
+
+  .mode-tabs{
+    display:flex;gap:8px;background:#E7DCFF;border-radius:999px;padding:5px;
+    width:fit-content;max-width:100%;margin:0 auto 14px;
+  }
+  .mode-tab{
+    font-family:inherit;cursor:pointer;border:none;background:transparent;
+    font-weight:900;font-size:clamp(14px,1.6vw,18px);color:#6a5a94;
+    border-radius:999px;padding:10px clamp(16px,2.4vw,28px);white-space:nowrap;
+    transition:background .18s, color .18s, transform .12s;
+  }
+  .mode-tab.on{background:#fff;color:#5b2ea8;box-shadow:0 4px 0 rgba(91,46,168,.18);}
+  .mode-tab:active{transform:scale(.97);}
+
+  /* ---------- card view ---------- */
+  .view{animation:fadeUp .28s ease both;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .pager{
+    display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;
+  }
+  .nav-btn{
+    font-family:inherit;cursor:pointer;border:none;font-weight:900;
+    font-size:clamp(13px,1.5vw,16px);color:#fff;background:#7C3AED;
+    border-radius:999px;padding:10px 16px;box-shadow:0 5px 0 #5b21b6;
+    transition:transform .12s;
+  }
+  .nav-btn:active{transform:translateY(2px);box-shadow:0 3px 0 #5b21b6;}
+  .nav-btn.ghost{background:#fff;color:#5b2ea8;box-shadow:0 5px 0 #C9B8FF;}
+  .nav-btn.ghost:active{box-shadow:0 3px 0 #C9B8FF;}
+  .count{font-weight:900;font-size:clamp(14px,1.6vw,18px);color:#5b2ea8;background:#fff;border:2px solid #D9C9FF;border-radius:999px;padding:8px 16px;min-width:86px;text-align:center;}
+  .pair{
+    display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    gap:clamp(6px,1.3vw,16px);align-items:stretch;
+  }
+  .link-badge{
+    align-self:center;width:clamp(26px,3.4vw,44px);height:clamp(26px,3.4vw,44px);border-radius:50%;
+    background:#fff;border:3px solid #D9C9FF;display:grid;place-items:center;
+    font-size:clamp(13px,1.8vw,22px);font-weight:900;color:#7C3AED;box-shadow:0 4px 0 rgba(91,46,168,.14);
+  }
+  .word-card{
+    font-family:inherit;cursor:pointer;border:none;border-radius:30px;
+    padding:clamp(10px,1.7vw,24px) clamp(8px,1.4vw,20px);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,.5vw,6px);
+    text-align:center;position:relative;overflow:hidden;min-width:0;
+    min-height:clamp(205px,34vh,330px);
+    transition:transform .12s, box-shadow .18s;
+  }
+  .word-card::after{
+    content:"";position:absolute;right:-36px;top:-40px;width:130px;height:130px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 70%);pointer-events:none;
+  }
+  .word-card.left{background:linear-gradient(160deg,#FFF6D6 0%,#FFE08A 100%);box-shadow:0 7px 0 #E0A800, 0 22px 32px -20px rgba(160,120,0,.55);}
+  .word-card.right{background:linear-gradient(160deg,#E3F4FF 0%,#A9DBFF 100%);box-shadow:0 7px 0 #3B8FD6, 0 22px 32px -20px rgba(24,80,140,.55);}
+  .word-card:active{transform:translateY(3px);}
+  .word-card .emoji{font-size:clamp(42px,8.4vw,86px);line-height:1;filter:drop-shadow(0 5px 5px rgba(0,0,0,.15));}
+  .word-card .en{font-size:clamp(23px,4.2vw,46px);font-weight:900;letter-spacing:-1px;line-height:1.1;}
+  .word-card.left .en{color:#6b4a00;}
+  .word-card.right .en{color:#0b4a66;}
+  .word-card .ko{font-size:clamp(14px,2vw,23px);font-weight:900;color:#4a3d6e;line-height:1.2;}
+  .word-card .ex{
+    margin-top:clamp(4px,1vw,10px);font-size:clamp(11px,1.42vw,16px);font-weight:800;color:#4d4468;
+    line-height:1.35;word-break:keep-all;
+  }
+  .word-card .ex-ko{font-size:clamp(10.5px,1.25vw,14px);font-weight:800;color:#7a7398;line-height:1.35;word-break:keep-all;}
+  .word-card.speaking{animation:speakGlow .55s ease-in-out infinite alternate;z-index:1;}
+  .word-card.left.speaking{box-shadow:0 0 0 6px #FF9F1C, 0 7px 0 #E0A800, 0 0 34px 8px rgba(255,170,40,.55);}
+  .word-card.right.speaking{box-shadow:0 0 0 6px #2E9BFF, 0 7px 0 #3B8FD6, 0 0 34px 8px rgba(60,150,255,.55);}
+  .word-card.speaking .emoji{animation:bounce 0.6s ease-in-out infinite alternate;}
+  @keyframes speakGlow{from{transform:translateY(0) scale(1);}to{transform:translateY(-4px) scale(1.025);}}
+  @keyframes bounce{from{transform:translateY(0) scale(1);}to{transform:translateY(-6px) scale(1.08);}}
+  .hint{text-align:center;font-weight:800;color:var(--muted);font-size:clamp(12px,1.3vw,15px);margin:12px 0 0;word-break:keep-all;}
+  .hint b{color:#5b2ea8;}
+
+  /* ---------- quiz view ---------- */
+  .quiz-box{background:#fff;border-radius:34px;padding:clamp(12px,1.8vw,24px);box-shadow:0 8px 0 rgba(91,46,168,.10), 0 26px 44px -30px rgba(60,30,120,.45);}
+  .quiz-q{text-align:center;font-weight:900;font-size:clamp(15px,1.8vw,21px);color:#5b2ea8;margin:0 0 10px;word-break:keep-all;}
+  .prompt-row{display:flex;justify-content:center;margin-bottom:clamp(10px,1.6vw,18px);}
+  .prompt{
+    display:flex;align-items:center;gap:clamp(8px,1.4vw,16px);
+    background:linear-gradient(150deg,#FFF6D6,#FFE08A);border-radius:26px;
+    padding:clamp(8px,1.2vw,16px) clamp(16px,2.6vw,32px);
+    box-shadow:0 6px 0 #E0A800;max-width:100%;
+  }
+  .prompt .emoji{font-size:clamp(40px,6vw,68px);line-height:1;}
+  .prompt .ptxt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;}
+  .prompt .en{font-size:clamp(26px,4vw,46px);font-weight:900;color:#6b4a00;letter-spacing:-1px;line-height:1.05;}
+  .prompt .ko{font-size:clamp(15px,2vw,22px);font-weight:900;color:#4a3d6e;}
+  .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.4vw,16px);}
+  .opt{
+    font-family:inherit;cursor:pointer;border:none;border-radius:26px;
+    background:linear-gradient(160deg,#F7F3FF,#E7DCFF);
+    padding:clamp(10px,1.4vw,18px) clamp(8px,1.2vw,16px);
+    display:flex;align-items:center;justify-content:center;gap:clamp(6px,1vw,12px);
+    box-shadow:0 6px 0 #C9B8FF;transition:transform .12s, box-shadow .15s, background .2s, opacity .2s;
+    min-height:clamp(78px,11vh,112px);position:relative;overflow:hidden;
+  }
+  .opt:active{transform:translateY(3px);box-shadow:0 3px 0 #C9B8FF;}
+  .opt .emoji{font-size:clamp(32px,4.8vw,52px);line-height:1;}
+  .opt .otxt{display:flex;flex-direction:column;align-items:flex-start;gap:0;text-align:left;min-width:0;}
+  .opt .en{font-size:clamp(19px,2.7vw,32px);font-weight:900;color:#3a2b6e;line-height:1.1;letter-spacing:-.5px;}
+  .opt .ko{font-size:clamp(13px,1.6vw,18px);font-weight:900;color:#6a5a94;line-height:1.2;}
+  .opt.correct{background:linear-gradient(160deg,#D9FFE3,#8EF0AC);box-shadow:0 6px 0 #2E9E55;animation:popWin .45s cubic-bezier(.2,1.7,.45,1);}
+  .opt.correct .en{color:#0f5a2c;}
+  .opt.correct .ko{color:#237a45;}
+  .opt.wrong{background:#EFECF6;box-shadow:0 6px 0 #D7D1E6;opacity:.55;animation:shake .38s ease;}
+  .opt.wrong .en,.opt.wrong .ko{color:#8d88a3;}
+  .opt:disabled{cursor:default;}
+  @keyframes popWin{0%{transform:scale(1);}45%{transform:scale(1.09);}100%{transform:scale(1);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-7px);}40%{transform:translateX(7px);}60%{transform:translateX(-5px);}80%{transform:translateX(4px);}}
+  .opt.correct::after{
+    content:"✨";position:absolute;right:8px;top:4px;font-size:clamp(18px,2.6vw,30px);
+    animation:sparkle .7s ease-in-out infinite alternate;
+  }
+  @keyframes sparkle{from{transform:scale(.8) rotate(-10deg);opacity:.7;}to{transform:scale(1.25) rotate(10deg);opacity:1;}}
+  .feedback{
+    margin-top:clamp(10px,1.4vw,16px);text-align:center;font-weight:900;
+    font-size:clamp(15px,1.9vw,22px);min-height:1.6em;color:#2E9E55;word-break:keep-all;
+  }
+  .feedback.bad{color:#C0392B;}
+  .feedback small{display:block;font-size:clamp(11px,1.2vw,14px);color:var(--muted);font-weight:800;margin-top:2px;}
+
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden;}
+  .confetti i{position:absolute;top:-8vh;font-style:normal;font-size:clamp(18px,2.6vw,30px);animation:fall linear forwards;}
+  @keyframes fall{0%{transform:translateY(0) rotate(0);opacity:1;}100%{transform:translateY(118vh) rotate(400deg);opacity:.85;}}
+
+  @media (max-width:560px){
+    .word-card{min-height:238px;border-radius:24px;padding:8px 5px;}
+    .word-card .ex{font-size:11px;margin-top:4px;}
+    .word-card .ex-ko{font-size:10px;}
+    .pair{gap:4px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="./index.html">← 루틴으로</a>
+    <h1 class="title">🔊 반대말 짝꿍<small>영어 반대말을 소리로 배워요</small></h1>
+    <div class="spacer"></div>
+    <span class="pill" id="starPill" aria-label="모은 별">⭐ <span id="starCount">0</span></span>
+    <button type="button" class="sound-btn" id="btnSound" aria-pressed="true">🔊 소리 켜짐</button>
+  </header>
+
+  <div class="mode-tabs" role="tablist" aria-label="놀이 방법">
+    <button type="button" class="mode-tab on" id="tabCards" role="tab" aria-selected="true">🃏 카드 보기</button>
+    <button type="button" class="mode-tab" id="tabQuiz" role="tab" aria-selected="false">❓ 짝꿍 퀴즈</button>
+  </div>
+
+  <!-- CARD VIEW -->
+  <section class="view" id="viewCards" aria-label="반대말 카드 보기">
+    <div class="pager">
+      <button type="button" class="nav-btn ghost" id="btnPrev" aria-label="이전 짝">⬅️ 이전</button>
+      <span class="count" id="pairCount">1 / 30</span>
+      <button type="button" class="nav-btn ghost" id="btnNext" aria-label="다음 짝">다음 ➡️</button>
+      <button type="button" class="nav-btn" id="btnShuffle" aria-label="다른 짝 보기">🎲 다른 짝</button>
+    </div>
+    <div class="pair" id="pairBox">
+      <button type="button" class="word-card left" id="cardA" aria-label="영어 단어 읽기"></button>
+      <span class="link-badge" aria-hidden="true">↔</span>
+      <button type="button" class="word-card right" id="cardB" aria-label="영어 단어 읽기"></button>
+    </div>
+    <p class="hint">카드를 <b>콕</b> 누르면 영어 단어와 예문, 한국어 뜻을 차례로 읽어 줘요.</p>
+  </section>
+
+  <!-- QUIZ VIEW -->
+  <section class="view" id="viewQuiz" aria-label="반대말 짝꿍 퀴즈" hidden>
+    <div class="quiz-box">
+      <p class="quiz-q" id="quizQ">이 단어의 반대말은 무엇일까?</p>
+      <div class="prompt-row">
+        <div class="prompt" id="promptCard" aria-live="polite"></div>
+      </div>
+      <div class="opts" id="optsBox"></div>
+      <p class="feedback" id="feedback" aria-live="polite"></p>
+    </div>
+  </section>
+</div>
+<div class="confetti" id="confetti" hidden></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ===================== 반대말 30쌍 ===================== */
+  var PAIRS = [
+    { a:{en:'Big', ko:'큰', emoji:'🐘', ex:'The elephant is big.', exKo:'코끼리는 커요.'}, b:{en:'Small', ko:'작은', emoji:'🐭', ex:'The mouse is small.', exKo:'생쥐는 작아요.'} },
+    { a:{en:'Hot', ko:'뜨거운', emoji:'🔥', ex:'The soup is hot.', exKo:'수프가 뜨거워요.'}, b:{en:'Cold', ko:'차가운', emoji:'❄️', ex:'The ice is cold.', exKo:'얼음은 차가워요.'} },
+    { a:{en:'Fast', ko:'빠른', emoji:'🐆', ex:'The cheetah is fast.', exKo:'치타는 빨라요.'}, b:{en:'Slow', ko:'느린', emoji:'🐢', ex:'The turtle is slow.', exKo:'거북이는 느려요.'} },
+    { a:{en:'Up', ko:'위로', emoji:'⬆️', ex:'The balloon goes up.', exKo:'풍선이 위로 올라가요.'}, b:{en:'Down', ko:'아래로', emoji:'⬇️', ex:'The ball rolls down.', exKo:'공이 아래로 굴러가요.'} },
+    { a:{en:'Happy', ko:'행복한', emoji:'😄', ex:'I am happy today.', exKo:'오늘 나는 행복해요.'}, b:{en:'Sad', ko:'슬픈', emoji:'😢', ex:'He is sad.', exKo:'그는 슬퍼요.'} },
+    { a:{en:'Day', ko:'낮', emoji:'☀️', ex:'We play in the day.', exKo:'우리는 낮에 놀아요.'}, b:{en:'Night', ko:'밤', emoji:'🌙', ex:'We sleep at night.', exKo:'우리는 밤에 자요.'} },
+    { a:{en:'Open', ko:'열다', emoji:'🔓', ex:'Open the door.', exKo:'문을 여세요.'}, b:{en:'Close', ko:'닫다', emoji:'🚪', ex:'Close the book.', exKo:'책을 덮으세요.'} },
+    { a:{en:'Full', ko:'가득 찬', emoji:'🍱', ex:'The box is full.', exKo:'상자가 가득 찼어요.'}, b:{en:'Empty', ko:'빈', emoji:'🍽️', ex:'The cup is empty.', exKo:'컵이 비었어요.'} },
+    { a:{en:'Heavy', ko:'무거운', emoji:'🪨', ex:'The rock is heavy.', exKo:'돌은 무거워요.'}, b:{en:'Light', ko:'가벼운', emoji:'🪶', ex:'The feather is light.', exKo:'깃털은 가벼워요.'} },
+    { a:{en:'Tall', ko:'키가 큰', emoji:'🦒', ex:'The giraffe is tall.', exKo:'기린은 키가 커요.'}, b:{en:'Short', ko:'키가 작은', emoji:'🐧', ex:'The penguin is short.', exKo:'펭귄은 키가 작아요.'} },
+    { a:{en:'Long', ko:'긴', emoji:'🐍', ex:'The snake is long.', exKo:'뱀은 길어요.'}, b:{en:'Short', ko:'짧은', emoji:'🐛', ex:'The worm is short.', exKo:'애벌레는 짧아요.'} },
+    { a:{en:'Hard', ko:'딱딱한', emoji:'🧱', ex:'The brick is hard.', exKo:'벽돌은 딱딱해요.'}, b:{en:'Soft', ko:'부드러운', emoji:'🧸', ex:'The pillow is soft.', exKo:'베개는 부드러워요.'} },
+    { a:{en:'Clean', ko:'깨끗한', emoji:'🫧', ex:'My hands are clean.', exKo:'내 손은 깨끗해요.'}, b:{en:'Dirty', ko:'더러운', emoji:'🧦', ex:'The socks are dirty.', exKo:'양말은 더러워요.'} },
+    { a:{en:'Wet', ko:'젖은', emoji:'💧', ex:'The towel is wet.', exKo:'수건이 젖었어요.'}, b:{en:'Dry', ko:'마른', emoji:'🏜️', ex:'The desert is dry.', exKo:'사막은 건조해요.'} },
+    { a:{en:'Loud', ko:'시끄러운', emoji:'📢', ex:'The drum is loud.', exKo:'북은 소리가 커요.'}, b:{en:'Quiet', ko:'조용한', emoji:'🤫', ex:'Please be quiet.', exKo:'조용히 해 주세요.'} },
+    { a:{en:'Young', ko:'어린', emoji:'👶', ex:'The baby is young.', exKo:'아기는 어려요.'}, b:{en:'Old', ko:'나이 든', emoji:'👴', ex:'The grandpa is old.', exKo:'할아버지는 나이가 많으세요.'} },
+    { a:{en:'Strong', ko:'센', emoji:'🦸', ex:'The hero is strong.', exKo:'영웅은 힘이 세요.'}, b:{en:'Weak', ko:'약한', emoji:'🤒', ex:'The boy is weak.', exKo:'소년은 힘이 없어요.'} },
+    { a:{en:'Thick', ko:'두꺼운', emoji:'📚', ex:'The book is thick.', exKo:'책이 두꺼워요.'}, b:{en:'Thin', ko:'얇은', emoji:'📄', ex:'The paper is thin.', exKo:'종이가 얇아요.'} },
+    { a:{en:'Wide', ko:'넓은', emoji:'🛣️', ex:'The road is wide.', exKo:'길이 넓어요.'}, b:{en:'Narrow', ko:'좁은', emoji:'🚪', ex:'The door is narrow.', exKo:'문이 좁아요.'} },
+    { a:{en:'High', ko:'높은', emoji:'⛰️', ex:'The mountain is high.', exKo:'산이 높아요.'}, b:{en:'Low', ko:'낮은', emoji:'🪑', ex:'The chair is low.', exKo:'의자가 낮아요.'} },
+    { a:{en:'In', ko:'안으로', emoji:'📥', ex:'Come in, please.', exKo:'안으로 들어오세요.'}, b:{en:'Out', ko:'밖으로', emoji:'📤', ex:'Go out, please.', exKo:'밖으로 나가세요.'} },
+    { a:{en:'Front', ko:'앞', emoji:'🐶', ex:'The dog is in front.', exKo:'강아지가 앞에 있어요.'}, b:{en:'Back', ko:'뒤', emoji:'🐱', ex:'The cat is in back.', exKo:'고양이가 뒤에 있어요.'} },
+    { a:{en:'Left', ko:'왼쪽', emoji:'👈', ex:'Turn left.', exKo:'왼쪽으로 도세요.'}, b:{en:'Right', ko:'오른쪽', emoji:'👉', ex:'Turn right.', exKo:'오른쪽으로 도세요.'} },
+    { a:{en:'Push', ko:'밀다', emoji:'🛒', ex:'Push the cart.', exKo:'카트를 미세요.'}, b:{en:'Pull', ko:'당기다', emoji:'🪢', ex:'Pull the rope.', exKo:'밧줄을 당기세요.'} },
+    { a:{en:'Laugh', ko:'웃다', emoji:'😂', ex:'The joke makes me laugh.', exKo:'농담에 웃음이 나요.'}, b:{en:'Cry', ko:'울다', emoji:'😭', ex:'The baby can cry.', exKo:'아기는 울 수 있어요.'} },
+    { a:{en:'Awake', ko:'깨어 있는', emoji:'🙋', ex:'I am awake.', exKo:'나는 깨어 있어요.'}, b:{en:'Asleep', ko:'잠든', emoji:'😴', ex:'The baby is asleep.', exKo:'아기는 잠들었어요.'} },
+    { a:{en:'New', ko:'새로운', emoji:'🆕', ex:'This is a new toy.', exKo:'이것은 새 장난감이에요.'}, b:{en:'Old', ko:'오래된', emoji:'🏚️', ex:'That is an old house.', exKo:'저것은 오래된 집이에요.'} },
+    { a:{en:'Sweet', ko:'단', emoji:'🍬', ex:'The candy is sweet.', exKo:'사탕은 달아요.'}, b:{en:'Sour', ko:'신', emoji:'🍋', ex:'The lemon is sour.', exKo:'레몬은 시어요.'} },
+    { a:{en:'Bright', ko:'밝은', emoji:'🔆', ex:'The sun is bright.', exKo:'해가 밝아요.'}, b:{en:'Dark', ko:'어두운', emoji:'🌑', ex:'The room is dark.', exKo:'방이 어두워요.'} },
+    { a:{en:'Same', ko:'같은', emoji:'👯', ex:'The twins look the same.', exKo:'쌍둥이는 서로 같아 보여요.'}, b:{en:'Different', ko:'다른', emoji:'🐶🐱', ex:'The dog and cat are different.', exKo:'강아지와 고양이는 달라요.'} }
+  ];
+
+  /* ===================== 저장 ===================== */
+  var STAR_KEY = 'kids.opposites.stars.v1';
+  var SOUND_KEY = 'kids.opposites.sound.v1';
+  function readStore(k, def){ try { var v = window.localStorage.getItem(k); return v === null ? def : v; } catch(e){ return def; } }
+  function writeStore(k, v){ try { window.localStorage.setItem(k, String(v)); } catch(e){} }
+
+  var soundOn = readStore(SOUND_KEY, '1') !== '0';
+  var stars = parseInt(readStore(STAR_KEY, '0'), 10);
+  if (!isFinite(stars) || stars < 0) stars = 0;
+
+  /* ===================== 소리 (Web Audio 효과음) ===================== */
+  var SFX = (function(){
+    var ctx = null;
+    function audio(){
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!ctx) ctx = new AC();
+        if (ctx.state === 'suspended' && ctx.resume) { try { ctx.resume().catch(function(){}); } catch(e){} }
+        return ctx;
+      } catch(e){ return null; }
+    }
+    function tone(freq, start, dur, type, vol){
+      if (!soundOn) return;
+      var c = audio(); if (!c) return;
+      try {
+        var t0 = c.currentTime + (start || 0);
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, t0);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(vol || 0.18, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.connect(g); g.connect(c.destination);
+        o.start(t0); o.stop(t0 + dur + 0.06);
+      } catch(e){}
+    }
+    return {
+      unlock: audio,
+      pop: function(){ tone(520, 0, 0.09, 'sine', 0.16); tone(780, 0.05, 0.12, 'sine', 0.12); },
+      ding: function(){ tone(880, 0, 0.16, 'triangle', 0.2); tone(1318.5, 0.09, 0.24, 'triangle', 0.18); },
+      buzz: function(){ tone(190, 0, 0.18, 'sawtooth', 0.1); tone(140, 0.13, 0.22, 'sawtooth', 0.09); },
+      fanfare: function(){ [523.25, 659.25, 783.99, 1046.5].forEach(function(f, i){ tone(f, i * 0.085, 0.26, 'triangle', 0.18); }); }
+    };
+  })();
+
+  /* ===================== 말하기 (Web Speech API) ===================== */
+  var speechOK = (typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined');
+  var voices = [];
+  function refreshVoices(){
+    if (!speechOK) return;
+    try { voices = window.speechSynthesis.getVoices() || []; } catch(e){ voices = []; }
+  }
+  refreshVoices();
+  if (speechOK) {
+    try { window.speechSynthesis.onvoiceschanged = refreshVoices; } catch(e){}
+  }
+  function pickVoice(lang){
+    if (!voices.length) refreshVoices();
+    var base = (lang || 'en-US').slice(0, 2).toLowerCase(), best = null;
+    for (var i = 0; i < voices.length; i++) {
+      var v = voices[i], vl = (v.lang || '').replace('_', '-').toLowerCase();
+      if (vl.indexOf(base) === 0) {
+        if (!best || vl === (lang || '').toLowerCase()) best = v;
+      }
+    }
+    return best;
+  }
+  var speakToken = 0;
+  function stopSpeaking(){
+    speakToken++;
+    if (speechOK) { try { window.speechSynthesis.cancel(); } catch(e){} }
+  }
+  function speakSeq(parts, opts){
+    opts = opts || {};
+    var token = ++speakToken;
+    if (!soundOn || !speechOK) {
+      if (opts.onDone) { try { opts.onDone(); } catch(e){} }
+      return;
+    }
+    try { window.speechSynthesis.cancel(); } catch(e){}
+    var i = 0;
+    function next(){
+      if (token !== speakToken) return;
+      if (i >= parts.length) { if (opts.onDone) { try { opts.onDone(); } catch(e){} } return; }
+      var p = parts[i++];
+      try {
+        var u = new window.SpeechSynthesisUtterance(p.text);
+        u.lang = p.lang || 'en-US';
+        u.rate = p.rate || 0.9;
+        u.pitch = p.pitch || 1.05;
+        var v = pickVoice(u.lang);
+        if (v) u.voice = v;
+        var done = false, tm = null;
+        function finish(){
+          if (done) return;
+          done = true;
+          if (tm) clearTimeout(tm);
+          window.setTimeout(next, 140);
+        }
+        u.onend = finish;
+        u.onerror = finish;
+        tm = window.setTimeout(finish, Math.max(2200, (p.text.length * 150) / (p.rate || 1)));
+        window.speechSynthesis.speak(u);
+      } catch(e){
+        finishStep();
+      }
+      function finishStep(){
+        if (token === speakToken) window.setTimeout(next, 120);
+      }
+    }
+    next();
+  }
+  function speakWord(w, onDone){
+    speakSeq([
+      { text: w.en + '. ' + w.ex, lang: 'en-US', rate: 0.88 },
+      { text: w.ko + '. ' + w.exKo, lang: 'ko-KR', rate: 0.95 }
+    ], { onDone: onDone });
+  }
+
+  /* ===================== DOM ===================== */
+  function $(id){ return document.getElementById(id); }
+  var elStar = $('starCount'), elSound = $('btnSound');
+  var tabCards = $('tabCards'), tabQuiz = $('tabQuiz');
+  var viewCards = $('viewCards'), viewQuiz = $('viewQuiz');
+  var cardA = $('cardA'), cardB = $('cardB');
+  var pairCount = $('pairCount');
+  var promptsEl = $('promptCard'), optsEl = $('optsBox'), feedbackEl = $('feedback'), quizQ = $('quizQ');
+  var confettiBox = $('confetti');
+
+  /* ===================== 헤더 상태 ===================== */
+  function renderSound(){
+    elSound.textContent = soundOn ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
+    elSound.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    elSound.classList.toggle('off', !soundOn);
+  }
+  function renderStars(){ elStar.textContent = String(stars); }
+  elSound.addEventListener('click', function(){
+    soundOn = !soundOn;
+    writeStore(SOUND_KEY, soundOn ? '1' : '0');
+    if (!soundOn) stopSpeaking();
+    else { SFX.unlock(); SFX.pop(); }
+    renderSound();
+  });
+  renderSound();
+  renderStars();
+
+  /* ===================== 카드 보기 ===================== */
+  var cardIndex = 0;
+  var speakingCard = null;
+
+  function clearSpeaking(){
+    cardA.classList.remove('speaking');
+    cardB.classList.remove('speaking');
+    speakingCard = null;
+  }
+  function fillCard(el, w, side){
+    el.innerHTML = '';
+    el.setAttribute('aria-label', w.en + ', ' + w.ko + ' — 눌러서 듣기');
+    var e = document.createElement('span'); e.className = 'emoji'; e.setAttribute('aria-hidden', 'true'); e.textContent = w.emoji;
+    var en = document.createElement('span'); en.className = 'en'; en.textContent = w.en;
+    var ko = document.createElement('span'); ko.className = 'ko'; ko.textContent = w.ko;
+    var ex = document.createElement('span'); ex.className = 'ex'; ex.textContent = w.ex;
+    var exko = document.createElement('span'); exko.className = 'ex-ko'; exko.textContent = w.exKo;
+    el.appendChild(e); el.appendChild(en); el.appendChild(ko); el.appendChild(ex); el.appendChild(exko);
+  }
+  function renderPair(){
+    var p = PAIRS[cardIndex];
+    fillCard(cardA, p.a, 'a');
+    fillCard(cardB, p.b, 'b');
+    pairCount.textContent = (cardIndex + 1) + ' / ' + PAIRS.length;
+    clearSpeaking();
+  }
+  function stepPair(dir){
+    cardIndex = (cardIndex + dir + PAIRS.length) % PAIRS.length;
+    SFX.pop();
+    renderPair();
+  }
+  $('btnPrev').addEventListener('click', function(){ stepPair(-1); });
+  $('btnNext').addEventListener('click', function(){ stepPair(1); });
+  $('btnShuffle').addEventListener('click', function(){
+    var n = cardIndex;
+    if (PAIRS.length > 1) { while (n === cardIndex) n = Math.floor(Math.random() * PAIRS.length); }
+    cardIndex = n;
+    SFX.pop();
+    renderPair();
+  });
+  function setupCardTap(el, which){
+    el.addEventListener('click', function(){
+      SFX.unlock();
+      var p = PAIRS[cardIndex];
+      var w = which === 'a' ? p.a : p.b;
+      SFX.pop();
+      clearSpeaking();
+      if (!soundOn) return;
+      el.classList.add('speaking');
+      speakingCard = el;
+      speakWord(w, function(){
+        if (speakingCard === el) clearSpeaking();
+      });
+    });
+  }
+  setupCardTap(cardA, 'a');
+  setupCardTap(cardB, 'b');
+
+  /* ===================== 짝꿍 퀴즈 ===================== */
+  var ALL_WORDS = (function(){
+    var map = {}, list = [];
+    PAIRS.forEach(function(p){
+      [p.a, p.b].forEach(function(w){
+        var key = w.en.toLowerCase();
+        if (!map[key]) { map[key] = { count: 0, w: w }; list.push(map[key]); }
+        map[key].count++;
+      });
+    });
+    return { map: map, list: list };
+  })();
+  function wordKey(w){ return w.en.toLowerCase(); }
+
+  var quizLocked = false, quizTimer = null, currentQ = null, quizStarsThisRound = 0;
+
+  function pickDistractors(correct, prompt){
+    var banned = {}; banned[wordKey(correct)] = 1; banned[wordKey(prompt)] = 1;
+    /* 정답·문제 단어와 다른 짝으로 엮인 단어(Old↔Young/New, Short↔Tall/Long)도 오답 보기에서 빼요 */
+    PAIRS.forEach(function(p){
+      var ka = wordKey(p.a), kb = wordKey(p.b);
+      if (banned[ka]) banned[kb] = 1;
+      if (banned[kb]) banned[ka] = 1;
+    });
+    var pool = ALL_WORDS.list.filter(function(item){ return !banned[item.w.en.toLowerCase()]; });
+    var picked = [];
+    while (picked.length < 3 && pool.length) {
+      var idx = Math.floor(Math.random() * pool.length);
+      var cand = pool.splice(idx, 1)[0].w;
+      if (cand.en.toLowerCase() === correct.en.toLowerCase()) continue;
+      picked.push(cand);
+    }
+    return picked;
+  }
+  function newQuestion(){
+    window.clearTimeout(quizTimer);
+    quizLocked = false;
+    feedbackEl.textContent = '';
+    feedbackEl.classList.remove('bad');
+    quizQ.textContent = '이 단어의 반대말은 무엇일까?';
+
+    /* 두 곳 이상에 쓰인 단어(Old, Short)는 문제로 내지 않아요 — 정답이 하나만 남도록 */
+    var candidates = [];
+    for (var i = 0; i < PAIRS.length; i++) {
+      if (ALL_WORDS.map[wordKey(PAIRS[i].a)].count === 1) candidates.push({ pi: i, side: 'a' });
+      if (ALL_WORDS.map[wordKey(PAIRS[i].b)].count === 1) candidates.push({ pi: i, side: 'b' });
+    }
+    if (currentQ && candidates.length > 1) {
+      var prevKey = currentQ.key;
+      for (var guard = 0; guard < 8 && currentQ.key === prevKey; guard++) {
+        currentQ = makeCandidate(candidates);
+      }
+    } else {
+      currentQ = makeCandidate(candidates);
+    }
+
+    var pair = PAIRS[currentQ.pi];
+    var prompt = currentQ.side === 'a' ? pair.a : pair.b;
+    var answer = currentQ.side === 'a' ? pair.b : pair.a;
+
+    promptsEl.innerHTML = '';
+    var pe = document.createElement('span'); pe.className = 'emoji'; pe.setAttribute('aria-hidden', 'true'); pe.textContent = prompt.emoji;
+    var pt = document.createElement('span'); pt.className = 'ptxt';
+    var pen = document.createElement('span'); pen.className = 'en'; pen.textContent = prompt.en;
+    var pko = document.createElement('span'); pko.className = 'ko'; pko.textContent = prompt.ko;
+    pt.appendChild(pen); pt.appendChild(pko);
+    promptsEl.appendChild(pe); promptsEl.appendChild(pt);
+
+    var options = [answer].concat(pickDistractors(answer, prompt));
+    /* 섞기 */
+    for (var s = options.length - 1; s > 0; s--) {
+      var r = Math.floor(Math.random() * (s + 1));
+      var tmp = options[s]; options[s] = options[r]; options[r] = tmp;
+    }
+
+    optsEl.innerHTML = '';
+    options.forEach(function(w, idx){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt';
+      b.setAttribute('data-word', w.en);
+      b.setAttribute('aria-label', w.en + ', ' + w.ko);
+      var oe = document.createElement('span'); oe.className = 'emoji'; oe.setAttribute('aria-hidden', 'true'); oe.textContent = w.emoji;
+      var ot = document.createElement('span'); ot.className = 'otxt';
+      var oen = document.createElement('span'); oen.className = 'en'; oen.textContent = w.en;
+      var oko = document.createElement('span'); oko.className = 'ko'; oko.textContent = w.ko;
+      ot.appendChild(oen); ot.appendChild(oko);
+      b.appendChild(oe); b.appendChild(ot);
+      b.addEventListener('click', function(){ chooseAnswer(w, b, answer, prompt); });
+      optsEl.appendChild(b);
+    });
+    stopSpeaking();
+  }
+  function makeCandidate(candidates){
+    var c = candidates[Math.floor(Math.random() * candidates.length)];
+    var pair = PAIRS[c.pi];
+    var prompt = c.side === 'a' ? pair.a : pair.b;
+    var answer = c.side === 'a' ? pair.b : pair.a;
+    return { pi: c.pi, side: c.side, key: wordKey(prompt) + '>' + wordKey(answer) };
+  }
+
+  function burstConfetti(){
+    confettiBox.hidden = false;
+    confettiBox.innerHTML = '';
+    var emojis = ['⭐','✨','🎉','💛','💫','🌟'];
+    for (var i = 0; i < 26; i++) {
+      var s = document.createElement('i');
+      s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      s.style.left = Math.round(Math.random() * 96) + '%';
+      s.style.animationDuration = (1.3 + Math.random() * 1.1) + 's';
+      s.style.animationDelay = (Math.random() * 0.35) + 's';
+      confettiBox.appendChild(s);
+    }
+    window.setTimeout(function(){ confettiBox.hidden = true; confettiBox.innerHTML = ''; }, 2800);
+  }
+
+  function chooseAnswer(w, btn, answer, prompt){
+    if (quizLocked) return;
+    SFX.unlock();
+    if (wordKey(w) === wordKey(answer)) {
+      quizLocked = true;
+      btn.classList.add('correct');
+      btn.disabled = true;
+      var others = optsEl.querySelectorAll('.opt');
+      for (var i = 0; i < others.length; i++) others[i].disabled = true;
+      SFX.ding();
+      stars++; quizStarsThisRound++;
+      writeStore(STAR_KEY, stars);
+      renderStars();
+      burstConfetti();
+      feedbackEl.classList.remove('bad');
+      feedbackEl.innerHTML = '정답! ' + prompt.en + ' ↔ ' + answer.en + ' — ' + answer.ko + '<small>' + answer.ex + ' / ' + answer.exKo + '</small>';
+      var cq = currentQ;
+      if (soundOn) {
+        speakSeq([
+          { text: 'Great! ' + answer.en + '. ' + answer.ex, lang: 'en-US', rate: 0.88 },
+          { text: answer.ko + '. ' + answer.exKo, lang: 'ko-KR', rate: 0.95 }
+        ]);
+      }
+      quizTimer = window.setTimeout(function(){ if (cq === currentQ) newQuestion(); }, 2600);
+    } else {
+      btn.classList.add('wrong');
+      btn.disabled = true;
+      SFX.buzz();
+      feedbackEl.classList.add('bad');
+      feedbackEl.textContent = '앗, 다시 한번 골라 볼까? 🙈';
+      if (quizStarsThisRound === 0) { /* 그대로 */ }
+    }
+  }
+
+  /* ===================== 모드 전환 ===================== */
+  var mode = 'cards';
+  function setMode(m){
+    if (m !== 'cards' && m !== 'quiz') return;
+    mode = m;
+    var isQuiz = mode === 'quiz';
+    viewCards.hidden = isQuiz;
+    viewQuiz.hidden = !isQuiz;
+    tabCards.classList.toggle('on', !isQuiz);
+    tabQuiz.classList.toggle('on', isQuiz);
+    tabCards.setAttribute('aria-selected', isQuiz ? 'false' : 'true');
+    tabQuiz.setAttribute('aria-selected', isQuiz ? 'true' : 'false');
+    stopSpeaking();
+    clearSpeaking();
+    if (isQuiz) {
+      quizStarsThisRound = 0;
+      newQuestion();
+    } else {
+      window.clearTimeout(quizTimer);
+      renderPair();
+    }
+  }
+  tabCards.addEventListener('click', function(){ SFX.pop(); setMode('cards'); });
+  tabQuiz.addEventListener('click', function(){ SFX.pop(); quizStarsThisRound = 0; setMode('quiz'); });
+
+  /* ===================== 시작 ===================== */
+  renderPair();
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) { stopSpeaking(); clearSpeaking(); } });
+  window.addEventListener('pagehide', stopSpeaking);
+})();
+</script>
+</body>
+</html>

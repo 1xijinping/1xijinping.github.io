@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6D28D9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>🎨 그림 스케치북 · 골드·다이아 앱 놀이터</title>
+<style>
+  :root{
+    --ink:#2b2540;
+    --muted:#7a7398;
+    --violet:#7C3AED;
+    --violet-deep:#5B21B6;
+    --paper:#FFFDF8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  [hidden]{display:none !important;}
+  body{
+    font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#EDE4FF 0%,#F6F0FF 40%,#FFEFF8 100%);
+    height:100vh;height:100dvh;overflow:hidden;
+    padding:8px clamp(8px,1.6vw,20px) 10px;
+    display:flex;flex-direction:column;
+    -webkit-text-size-adjust:100%;
+    -webkit-user-select:none;user-select:none;
+    touch-action:manipulation;
+  }
+  .wrap{width:100%;max-width:1400px;margin:0 auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}
+  .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 2px 8px;flex:0 0 auto;}
+  .back{
+    display:inline-flex;align-items:center;gap:4px;text-decoration:none;
+    font-weight:900;font-size:clamp(13px,1.5vw,16px);color:#5B21B6;
+    background:#fff;border:2px solid #D9C9FF;border-radius:999px;
+    padding:8px 13px;box-shadow:0 4px 0 rgba(91,33,182,.16);
+    transition:transform .12s;
+  }
+  .back:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(91,33,182,.16);}
+  .title{margin:0;font-size:clamp(18px,2.3vw,26px);font-weight:900;letter-spacing:-.7px;line-height:1.15;word-break:keep-all;}
+  .title small{display:block;font-size:clamp(11px,1.15vw,13px);font-weight:800;color:var(--muted);letter-spacing:-.3px;margin-top:1px;}
+  .spacer{flex:1 1 auto;}
+  .sound-btn{
+    font-family:inherit;cursor:pointer;font-weight:900;font-size:clamp(12.5px,1.35vw,15px);
+    border:2px solid #C9B8FF;background:#fff;color:#4c2a9a;border-radius:999px;
+    padding:8px 13px;box-shadow:0 4px 0 rgba(76,42,154,.16);white-space:nowrap;
+    transition:transform .12s, background .2s;
+  }
+  .sound-btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(76,42,154,.16);}
+  .sound-btn.off{background:#EFECF6;color:#8d88a3;border-color:#DDD7EC;box-shadow:0 4px 0 rgba(80,80,110,.1);}
+
+  /* ---------- 도구 상자 ---------- */
+  .tools{
+    flex:0 0 auto;background:#fff;border-radius:24px;padding:8px 10px;
+    box-shadow:0 6px 0 rgba(91,33,182,.10), 0 18px 30px -24px rgba(60,30,120,.5);
+    display:flex;flex-direction:column;gap:7px;margin-bottom:8px;
+    max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  }
+  .tool-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .row-label{font-weight:900;font-size:clamp(12px,1.3vw,14px);color:#5B21B6;padding-left:4px;}
+  .palette{display:grid;grid-template-columns:repeat(6, 1fr);gap:5px;}
+  .swatch{
+    width:clamp(30px,3.6vw,40px);height:clamp(30px,3.6vw,40px);border-radius:50%;
+    border:3px solid #fff;cursor:pointer;padding:0;position:relative;
+    box-shadow:0 3px 0 rgba(0,0,0,.16), inset 0 2px 0 rgba(255,255,255,.35);
+    transition:transform .1s;
+  }
+  .swatch:active{transform:scale(.9);}
+  .swatch.on{box-shadow:0 0 0 3px #2b2540, 0 3px 0 rgba(0,0,0,.16);transform:scale(1.08);}
+  .swatch.on::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:900;font-size:clamp(13px,1.5vw,17px);text-shadow:0 1px 2px rgba(0,0,0,.55);}
+  .swatch:focus-visible,.size-btn:focus-visible,.tool-btn:focus-visible,.stamp-btn:focus-visible,.back:focus-visible,.sound-btn:focus-visible{outline:4px solid #FFD95A;outline-offset:2px;}
+
+  .thickness{display:flex;align-items:center;gap:5px;background:#F3EEFF;border-radius:999px;padding:4px 6px;}
+  .size-btn{
+    width:clamp(34px,3.8vw,42px);height:clamp(34px,3.8vw,42px);border-radius:50%;
+    border:none;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0;
+    transition:background .15s, transform .1s;
+  }
+  .size-btn i{display:block;border-radius:50%;background:#4b3a8e;}
+  .size-btn.on{background:#fff;box-shadow:0 3px 0 rgba(91,33,182,.2);}
+  .size-btn:active{transform:scale(.92);}
+
+  .tool-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .tool-btn{
+    font-family:inherit;cursor:pointer;font-weight:900;font-size:clamp(12.5px,1.4vw,15px);
+    border:2px solid #D9C9FF;background:#fff;color:#4c2a9a;border-radius:999px;
+    padding:8px 13px;box-shadow:0 4px 0 rgba(76,42,154,.14);white-space:nowrap;
+    transition:transform .12s, background .15s, color .15s, box-shadow .12s;
+    touch-action:manipulation;
+  }
+  .tool-btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(76,42,154,.14);}
+  .tool-btn.on{background:#7C3AED;color:#fff;border-color:#7C3AED;box-shadow:0 4px 0 #5B21B6;}
+  .tool-btn.save{background:#22A45D;color:#fff;border-color:#22A45D;box-shadow:0 4px 0 #15803D;}
+  .tool-btn.save:active{box-shadow:0 2px 0 #15803D;}
+  .tool-btn.danger{color:#B42318;border-color:#FFD1CC;box-shadow:0 4px 0 rgba(180,35,24,.14);}
+  .tool-btn.danger:active{box-shadow:0 2px 0 rgba(180,35,24,.14);}
+  .tool-btn.danger.armed{background:#E0453A;color:#fff;border-color:#E0453A;box-shadow:0 4px 0 #9B1C13;}
+  .tool-btn:disabled{opacity:.42;cursor:default;transform:none;}
+
+  .stamps{display:flex;gap:6px;flex-wrap:wrap;}
+  .stamp-btn{
+    width:clamp(38px,4.4vw,48px);height:clamp(38px,4.4vw,48px);border-radius:30%;
+    border:2px solid #E7DCFF;background:#FAF7FF;cursor:pointer;padding:0;
+    display:grid;place-items:center;font-size:clamp(21px,2.6vw,28px);line-height:1;
+    box-shadow:0 3px 0 rgba(91,33,182,.12);transition:transform .1s, background .15s, border-color .15s;
+  }
+  .stamp-btn:active{transform:scale(.92);}
+  .stamp-btn.on{background:#7C3AED;border-color:#7C3AED;box-shadow:0 3px 0 #5B21B6;}
+
+  /* ---------- 도화지 ---------- */
+  .stage{
+    flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;
+  }
+  #pad{
+    display:block;background:var(--paper);border-radius:26px;
+    box-shadow:0 7px 0 rgba(91,33,182,.14), 0 26px 40px -24px rgba(50,30,100,.5), inset 0 0 0 3px #fff;
+    touch-action:none;cursor:crosshair;
+    max-width:100%;max-height:100%;
+  }
+
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+    background:#2b2540;color:#fff;font-weight:900;font-size:clamp(13px,1.5vw,16px);
+    border-radius:999px;padding:11px 20px;box-shadow:0 10px 24px rgba(0,0,0,.3);
+    z-index:70;pointer-events:none;animation:toastIn .25s ease both;white-space:nowrap;max-width:92vw;
+  }
+  @keyframes toastIn{from{opacity:0;transform:translate(-50%,12px);}to{opacity:1;transform:translate(-50%,0);}}
+
+  @media (max-width:640px){
+    .tools{padding:7px 8px;gap:6px;border-radius:20px;}
+    .tool-row{gap:5px;}
+    .tool-btn{padding:7px 10px;}
+  }
+  @media (max-height:520px) and (orientation:landscape){
+    .title small{display:none;}
+    .tools{max-height:40vh;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="./index.html">← 루틴으로</a>
+    <h1 class="title">🎨 그림 스케치북<small>자유롭게 그리고, 도장도 콕콕 찍어 보세요!</small></h1>
+    <div class="spacer"></div>
+    <button type="button" class="sound-btn" id="btnSound" aria-pressed="true">🔊 소리 켜짐</button>
+  </header>
+
+  <div class="tools" aria-label="그림 도구">
+    <div class="tool-row">
+      <div class="palette" id="palette" role="group" aria-label="색 고르기"></div>
+      <div class="thickness" id="thickness" role="group" aria-label="펜 굵기"></div>
+      <div class="tool-group">
+        <button type="button" class="tool-btn on" id="btnPen" aria-pressed="true">🖊️ 펜</button>
+        <button type="button" class="tool-btn" id="btnEraser" aria-pressed="false">🧽 지우개</button>
+      </div>
+      <div class="tool-group">
+        <button type="button" class="tool-btn" id="btnUndo">↩️ 실행 취소</button>
+        <button type="button" class="tool-btn danger" id="btnClear">🧹 전체 지우기</button>
+        <button type="button" class="tool-btn save" id="btnSave">💾 그림 저장</button>
+      </div>
+    </div>
+    <div class="tool-row">
+      <span class="row-label">도장</span>
+      <div class="stamps" id="stamps" role="group" aria-label="도장 고르기"></div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="pad" aria-label="그림 그리는 도화지"></canvas>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ===================== 저장 ===================== */
+  var SOUND_KEY = 'kids.sketch.sound.v1';
+  function readStore(k, def){ try { var v = window.localStorage.getItem(k); return v === null ? def : v; } catch(e){ return def; } }
+  function writeStore(k, v){ try { window.localStorage.setItem(k, String(v)); } catch(e){} }
+  var soundOn = readStore(SOUND_KEY, '1') !== '0';
+
+  /* ===================== 효과음 ===================== */
+  var SFX = (function(){
+    var ctx = null;
+    function audio(){
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!ctx) ctx = new AC();
+        if (ctx.state === 'suspended' && ctx.resume) { try { ctx.resume().catch(function(){}); } catch(e){} }
+        return ctx;
+      } catch(e){ return null; }
+    }
+    function tone(freq, start, dur, type, vol){
+      if (!soundOn) return;
+      var c = audio(); if (!c) return;
+      try {
+        var t0 = c.currentTime + (start || 0);
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, t0);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(vol || 0.14, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.connect(g); g.connect(c.destination);
+        o.start(t0); o.stop(t0 + dur + 0.05);
+      } catch(e){}
+    }
+    return {
+      unlock: audio,
+      pop: function(){ tone(560, 0, 0.08, 'sine', 0.14); tone(820, 0.05, 0.1, 'sine', 0.1); },
+      ding: function(){ tone(784, 0, 0.14, 'triangle', 0.16); tone(1046.5, 0.08, 0.2, 'triangle', 0.15); },
+      undo: function(){ tone(420, 0, 0.09, 'sine', 0.1); },
+      clear: function(){ tone(620, 0, 0.1, 'sine', 0.1); tone(420, 0.08, 0.12, 'sine', 0.09); tone(260, 0.16, 0.16, 'sine', 0.08); }
+    };
+  })();
+
+  /* ===================== 도구 설정 ===================== */
+  var COLORS = [
+    { c:'#FF3B30', n:'빨강' }, { c:'#FF9500', n:'주황' }, { c:'#FFCC00', n:'노랑' },
+    { c:'#34C759', n:'초록' }, { c:'#00C7BE', n:'민트' }, { c:'#32ADE6', n:'하늘' },
+    { c:'#007AFF', n:'파랑' }, { c:'#5856D6', n:'남색' }, { c:'#AF52DE', n:'보라' },
+    { c:'#FF2D95', n:'분홍' }, { c:'#A2845E', n:'갈색' }, { c:'#1C1C1E', n:'검정' }
+  ];
+  var SIZES = [0.006, 0.014, 0.03]; /* 도화지 너비 기준 펜 굵기 */
+  var ERASER_SIZE = 0.045;
+  var STAMPS = ['⭐','❤️','🌸','🦖','🚗','🚀','🌈','👑'];
+  var PAPER = '#FFFDF8';
+  var EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+
+  var currentColor = COLORS[6].c; /* 파랑 */
+  var sizeIdx = 1;
+  var tool = 'pen'; /* 'pen' | 'eraser' | 'stamp' */
+  var currentStamp = STAMPS[0];
+
+  /* ===================== DOM ===================== */
+  function $(id){ return document.getElementById(id); }
+  var canvas = $('pad'), ctx = canvas.getContext('2d');
+  var stage = $('stage'), paletteEl = $('palette'), thicknessEl = $('thickness'), stampsEl = $('stamps');
+  var btnPen = $('btnPen'), btnEraser = $('btnEraser'), btnUndo = $('btnUndo'), btnClear = $('btnClear'), btnSave = $('btnSave');
+  var btnSound = $('btnSound');
+
+  function renderSound(){
+    btnSound.textContent = soundOn ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
+    btnSound.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    btnSound.classList.toggle('off', !soundOn);
+  }
+  btnSound.addEventListener('click', function(){
+    soundOn = !soundOn;
+    writeStore(SOUND_KEY, soundOn ? '1' : '0');
+    if (soundOn) { SFX.unlock(); SFX.pop(); }
+    renderSound();
+  });
+  renderSound();
+
+  /* ===================== 상태 ===================== */
+  var view = { w: 800, h: 600 };
+  var strokes = [];
+  var drawing = null;
+
+  /* ===================== 크기 맞추기 ===================== */
+  function fit(){
+    var rect = stage.getBoundingClientRect();
+    var availW = Math.max(120, Math.floor(rect.width));
+    var availH = Math.max(120, Math.floor(rect.height));
+    if (availW === view.w && availH === view.h && canvas.width) return;
+    view.w = availW; view.h = availH;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    canvas.style.width = availW + 'px';
+    canvas.style.height = availH + 'px';
+    canvas.width = Math.max(1, Math.round(availW * dpr));
+    canvas.height = Math.max(1, Math.round(availH * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    redraw();
+  }
+  if (typeof window.ResizeObserver !== 'undefined') {
+    try { new window.ResizeObserver(function(){ fit(); }).observe(stage); } catch(e){}
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ window.setTimeout(fit, 120); });
+
+  /* ===================== 그리기 엔진 ===================== */
+  function drawStamp(s){
+    var base = Math.min(view.w, view.h);
+    ctx.font = Math.round(s.size * base) + 'px ' + EMOJI_FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#000';
+    ctx.fillText(s.emoji, s.x * view.w, s.y * view.h);
+  }
+  function drawStroke(s){
+    if (s.type === 'stamp') { drawStamp(s); return; }
+    var w = view.w, h = view.h;
+    var lw = Math.max(1.5, s.size * w);
+    ctx.strokeStyle = s.color; ctx.fillStyle = s.color;
+    ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var pts = s.pts;
+    if (!pts.length) return;
+    if (pts.length === 1) {
+      ctx.beginPath();
+      ctx.arc(pts[0][0] * w, pts[0][1] * h, lw / 2, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] * w, pts[i][1] * h);
+    ctx.stroke();
+  }
+  function redraw(){
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(0, 0, view.w, view.h);
+    for (var i = 0; i < strokes.length; i++) drawStroke(strokes[i]);
+  }
+  function drawSegment(a, b, color, lw){
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(a[0] * view.w, a[1] * view.h);
+    ctx.lineTo(b[0] * view.w, b[1] * view.h);
+    ctx.stroke();
+  }
+  function normPoint(e){
+    var rect = canvas.getBoundingClientRect();
+    var x = rect.width ? (e.clientX - rect.left) / rect.width : 0;
+    var y = rect.height ? (e.clientY - rect.top) / rect.height : 0;
+    return [Math.min(1, Math.max(0, x)), Math.min(1, Math.max(0, y))];
+  }
+
+  /* ===================== 포인터(그리기) ===================== */
+  canvas.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    SFX.unlock();
+    try { canvas.setPointerCapture(e.pointerId); } catch(err){}
+    var p = normPoint(e);
+
+    if (tool === 'stamp') {
+      var st = { type:'stamp', emoji: currentStamp, x: p[0], y: p[1], size: 0.15 };
+      strokes.push(st);
+      drawStamp(st);
+      SFX.pop();
+      updateButtons();
+      return;
+    }
+    var isEraser = (tool === 'eraser');
+    var stroke = {
+      type: isEraser ? 'eraser' : 'pen',
+      color: isEraser ? PAPER : currentColor,
+      size: isEraser ? ERASER_SIZE : SIZES[sizeIdx],
+      pts: [p]
+    };
+    strokes.push(stroke);
+    drawing = { id: e.pointerId, stroke: stroke, last: p };
+    /* 시작 점 찍기 */
+    var lw = Math.max(1.5, stroke.size * view.w);
+    ctx.fillStyle = stroke.color;
+    ctx.beginPath();
+    ctx.arc(p[0] * view.w, p[1] * view.h, lw / 2, 0, Math.PI * 2);
+    ctx.fill();
+    updateButtons();
+  });
+
+  canvas.addEventListener('pointermove', function(e){
+    if (!drawing || e.pointerId !== drawing.id) return;
+    e.preventDefault();
+    var events;
+    try { events = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e]; }
+    catch(err){ events = [e]; }
+    var lw = Math.max(1.5, drawing.stroke.size * view.w);
+    for (var i = 0; i < events.length; i++) {
+      var p = normPoint(events[i]);
+      var dx = (p[0] - drawing.last[0]) * view.w;
+      var dy = (p[1] - drawing.last[1]) * view.h;
+      if (dx * dx + dy * dy < 3.2) continue;
+      drawSegment(drawing.last, p, drawing.stroke.color, lw);
+      drawing.stroke.pts.push(p);
+      drawing.last = p;
+    }
+  });
+
+  function endDraw(e){
+    if (drawing && (!e || e.pointerId === drawing.id)) drawing = null;
+  }
+  canvas.addEventListener('pointerup', endDraw);
+  canvas.addEventListener('pointercancel', endDraw);
+  canvas.addEventListener('lostpointercapture', endDraw);
+
+  /* ===================== 도구 상자 만들기 ===================== */
+  COLORS.forEach(function(col, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'swatch' + (col.c === currentColor ? ' on' : '');
+    b.style.background = col.c;
+    b.setAttribute('data-color', col.c);
+    b.setAttribute('aria-label', col.n + ' 색');
+    b.setAttribute('aria-pressed', col.c === currentColor ? 'true' : 'false');
+    b.addEventListener('click', function(){
+      SFX.unlock();
+      currentColor = col.c;
+      setTool('pen');
+      SFX.pop();
+      renderPalette();
+    });
+    paletteEl.appendChild(b);
+  });
+  function renderPalette(){
+    var sw = paletteEl.querySelectorAll('.swatch');
+    for (var i = 0; i < sw.length; i++) {
+      var on = sw[i].getAttribute('data-color') === currentColor;
+      sw[i].classList.toggle('on', on);
+      sw[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  var SIZE_DOTS = [8, 15, 26];
+  SIZES.forEach(function(sz, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'size-btn' + (i === sizeIdx ? ' on' : '');
+    b.setAttribute('data-size', String(i));
+    b.setAttribute('aria-label', ['얇은 펜', '보통 펜', '굵은 펜'][i]);
+    b.setAttribute('aria-pressed', i === sizeIdx ? 'true' : 'false');
+    var dot = document.createElement('i');
+    dot.style.width = SIZE_DOTS[i] + 'px'; dot.style.height = SIZE_DOTS[i] + 'px';
+    b.appendChild(dot);
+    b.addEventListener('click', function(){
+      SFX.unlock();
+      sizeIdx = i;
+      setTool('pen');
+      SFX.pop();
+      renderThickness();
+    });
+    thicknessEl.appendChild(b);
+  });
+  function renderThickness(){
+    var bs = thicknessEl.querySelectorAll('.size-btn');
+    for (var i = 0; i < bs.length; i++) {
+      var on = parseInt(bs[i].getAttribute('data-size'), 10) === sizeIdx;
+      bs[i].classList.toggle('on', on);
+      bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  STAMPS.forEach(function(em){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'stamp-btn';
+    b.setAttribute('data-stamp', em);
+    b.setAttribute('aria-label', '도장 ' + em);
+    b.setAttribute('aria-pressed', 'false');
+    b.textContent = em;
+    b.addEventListener('click', function(){
+      SFX.unlock();
+      currentStamp = em;
+      setTool('stamp');
+      SFX.pop();
+      renderStamps();
+    });
+    stampsEl.appendChild(b);
+  });
+  function renderStamps(){
+    var bs = stampsEl.querySelectorAll('.stamp-btn');
+    for (var i = 0; i < bs.length; i++) {
+      var on = tool === 'stamp' && bs[i].getAttribute('data-stamp') === currentStamp;
+      bs[i].classList.toggle('on', on);
+      bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function setTool(t){
+    tool = t;
+    btnPen.classList.toggle('on', t === 'pen');
+    btnPen.setAttribute('aria-pressed', t === 'pen' ? 'true' : 'false');
+    btnEraser.classList.toggle('on', t === 'eraser');
+    btnEraser.setAttribute('aria-pressed', t === 'eraser' ? 'true' : 'false');
+    canvas.style.cursor = t === 'eraser' ? 'cell' : (t === 'stamp' ? 'copy' : 'crosshair');
+    renderStamps();
+  }
+  btnPen.addEventListener('click', function(){ SFX.unlock(); setTool('pen'); SFX.pop(); });
+  btnEraser.addEventListener('click', function(){ SFX.unlock(); setTool('eraser'); SFX.pop(); });
+
+  function updateButtons(){
+    btnUndo.disabled = strokes.length === 0;
+  }
+
+  /* ===================== 실행 취소 ===================== */
+  btnUndo.addEventListener('click', function(){
+    SFX.unlock();
+    if (!strokes.length) return;
+    strokes.pop();
+    redraw();
+    SFX.undo();
+    updateButtons();
+  });
+
+  /* ===================== 전체 지우기 (두 번 눌러 확인) ===================== */
+  var clearArmed = false, clearTimer = null;
+  function disarmClear(){
+    clearArmed = false;
+    window.clearTimeout(clearTimer);
+    btnClear.classList.remove('armed');
+    btnClear.textContent = '🧹 전체 지우기';
+  }
+  btnClear.addEventListener('click', function(){
+    SFX.unlock();
+    if (!clearArmed) {
+      clearArmed = true;
+      btnClear.classList.add('armed');
+      btnClear.textContent = '❗ 한 번 더!';
+      SFX.pop();
+      window.clearTimeout(clearTimer);
+      clearTimer = window.setTimeout(disarmClear, 3000);
+    } else {
+      disarmClear();
+      strokes = [];
+      drawing = null;
+      redraw();
+      SFX.clear();
+      updateButtons();
+      toast('도화지를 깨끗이 지웠어요! ✨');
+    }
+  });
+
+  /* ===================== 그림 저장 (PNG) ===================== */
+  btnSave.addEventListener('click', function(){
+    SFX.unlock();
+    try {
+      var out = document.createElement('canvas');
+      out.width = canvas.width; out.height = canvas.height;
+      var octx = out.getContext('2d');
+      octx.fillStyle = PAPER;
+      octx.fillRect(0, 0, out.width, out.height);
+      octx.drawImage(canvas, 0, 0);
+      var url = out.toDataURL('image/png');
+      var d = new Date();
+      function pad(n){ return (n < 10 ? '0' : '') + n; }
+      var a = document.createElement('a');
+      a.download = '내그림-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + '.png';
+      a.href = url;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      SFX.ding();
+      toast('그림을 저장했어요! 💾');
+    } catch(err) {
+      toast('저장이 잘 안 됐어요. 화면을 길게 눌러 사진으로 저장해 보세요.');
+    }
+  });
+
+  var toastTimer = null;
+  function toast(msg){
+    var old = document.querySelector('.toast');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.setAttribute('role', 'status');
+    t.textContent = msg;
+    document.body.appendChild(t);
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 1800);
+  }
+
+  /* ===================== 시작 ===================== */
+  updateButtons();
+  fit();
+  /* 레이아웃이 잡힌 다음 한 번 더 맞춰요 */
+  window.setTimeout(fit, 60);
+})();
+</script>
+</body>
+</html>
