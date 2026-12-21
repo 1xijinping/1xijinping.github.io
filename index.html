@@ -2945,6 +2945,9 @@
     if (!elAppDrawer || elAppDrawer.hidden) return;
     elAppDrawer.hidden = true;
     document.body.classList.remove('drawer-open');
+    if (window.history && window.history.replaceState && (window.location.search.indexOf('apps=1') !== -1 || window.location.hash === '#apps')) {
+      try { window.history.replaceState(null, '', window.location.pathname); } catch (e) {}
+    }
     if (drawerReturnFocus && typeof drawerReturnFocus.focus === 'function') {
       try { drawerReturnFocus.focus(); } catch (e) {}
     }
@@ -2977,6 +2980,12 @@
         window.setTimeout(closeAppDrawer, 120);
       });
     }
+    try {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('apps') === '1' || window.location.hash === '#apps') {
+        openAppDrawer();
+      }
+    } catch (e) {}
   }
 
   /* ================= boot ================= */
