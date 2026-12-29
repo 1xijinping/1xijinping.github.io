@@ -331,6 +331,16 @@ input[type=number]{-moz-appearance:textfield}
 .combobtn{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:5px 9px;border-radius:9px;background:var(--panel3);border:1px solid var(--line2);font-size:11.5px;font-weight:700;color:var(--tx)}
 .combobtn i{width:14px;height:14px;border-radius:4px;border:1px solid #ffffff30;display:inline-block;flex:none}
 .combobtn:active{border-color:var(--ye)}
+/* 자막 색조합 프리셋 (메인 + 강조 2줄) */
+.colorcombos{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.ccbtn{display:flex;align-items:center;gap:7px;min-height:44px;padding:6px 9px;border-radius:10px;background:var(--panel3);border:1px solid var(--line2);text-align:left;overflow:hidden}
+.ccbtn .dual{width:24px;height:24px;border-radius:50%;flex:none;display:block;border:1px solid #ffffff55;box-shadow:0 0 0 1px #0007}
+.ccbtn .ccn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;font-size:11.5px;font-weight:700;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccbtn .cch{font-size:9px;font-weight:600;color:var(--dim2);letter-spacing:.1px;overflow:hidden;text-overflow:ellipsis}
+.ccbtn.on{border-color:var(--ye);background:#facc151a}
+.ccbtn.on .cch{color:var(--ye)}
+.ccbtn:active{border-color:var(--ye)}
+.colorcombos .ccbtn:last-child:nth-child(odd){grid-column:1/-1}
 .mini em{font-style:normal;color:var(--ye);font-variant-numeric:tabular-nums}
 
 /* stickers */
@@ -594,6 +604,16 @@ input[type=number]{-moz-appearance:textfield}
                 <input type="color" id="stColor" value="#ffffff">
                 <div class="swatches" id="swatches"></div>
               </div>
+            </div>
+
+            <div class="field">
+              <label class="lbl">🎨 자막 색조합 <span class="dim">(윗줄 메인 · 아랫줄 강조)</span></label>
+              <div class="colorcombos" id="subColorCombos"></div>
+              <div class="row gap mt8">
+                <label class="switch"><input type="checkbox" id="stAccentOn"><span>아랫줄 강조색</span></label>
+                <input type="color" id="stAccentColor" value="#FFD866">
+              </div>
+              <div class="hintline" style="margin:6px 2px 0">줄바꿈으로 2줄 이상 쓰면 첫 줄은 <b>글자색</b>, 둘째 줄부터 <b>강조색</b>으로 나와요</div>
             </div>
 
             <div class="field">
@@ -863,6 +883,7 @@ const PREVIEW_W = 540, PREVIEW_H = 960;
 function defaultStyle() {
   return {
     font: 'Pretendard', weight: 800, size: 64, color: '#ffffff',
+    accentOn: false, accentColor: '#FFD866',
     strokeColor: '#000000', strokeWidth: 0,
     stroke2Color: '#ffffff', stroke2Width: 0,
     glowColor: '#7dd3fc', glowBlur: 0,
@@ -1462,7 +1483,12 @@ function paintSub(c2d, text, st, cx, cy, W, H, S) {
   c2d.textAlign = 'center';
   c2d.textBaseline = 'middle';
   const maxW = W * 0.88;
-  const lines = wrapText(c2d, text == null ? '' : text, maxW);
+  // 줄바꿈으로 나눈 문단: 첫 문단 = 글자색, 둘째 문단부터 = 강조색 (자동 줄바꿈은 색을 안 바꿈)
+  const lines = [], lineColors = [];
+  String(text == null ? '' : text).split('\n').forEach((par, pi) => {
+    const acc = st.accentOn && pi > 0 && st.accentColor;
+    wrapText(c2d, par, maxW).forEach(ln => { lines.push(ln); lineColors.push(acc ? st.accentColor : st.color); });
+  });
   const lh = size * 1.22;
   const blockH = lh * lines.length;
   let maxLineW = 0;
@@ -1525,9 +1551,9 @@ function paintSub(c2d, text, st, cx, cy, W, H, S) {
     c2d.shadowBlur = st.glowBlur * S;
     c2d.shadowOffsetX = 0;
     c2d.shadowOffsetY = 0;
-    c2d.fillStyle = st.color;
     lines.forEach((ln, i) => {
       const y = cy - blockH / 2 + lh * i + lh / 2;
+      c2d.fillStyle = lineColors[i] || st.color;
       c2d.fillText(ln, cx, y, maxW);
       c2d.fillText(ln, cx, y, maxW);
     });
@@ -1539,9 +1565,9 @@ function paintSub(c2d, text, st, cx, cy, W, H, S) {
   c2d.shadowBlur = (st.shadowBlur || 0) * S;
   c2d.shadowOffsetX = (st.shadowX || 0) * S;
   c2d.shadowOffsetY = (st.shadowY || 0) * S;
-  c2d.fillStyle = st.color;
   lines.forEach((ln, i) => {
     const y = cy - blockH / 2 + lh * i + lh / 2;
+    c2d.fillStyle = lineColors[i] || st.color;
     c2d.fillText(ln, cx, y, maxW);
   });
   c2d.restore();
@@ -2226,6 +2252,56 @@ const BOX_COMBOS = [
   { id: 'wh', label: '화이트/블랙', boxColor: '#ffffff', boxOpacity: 0.96, color: '#111111' }
 ];
 
+/* 자막 색조합 프리셋 5종 (메인 = 윗줄 글자색, 강조 = 둘째 줄부터) */
+const SUB_COLOR_COMBOS = [
+  { id: 'cc1', num: '1', label: '크림·라임', main: '#FFF7E8', accent: '#E7EEA6', sample: '드디어 육퇴했어요 / 이제 내 시간이에요' },
+  { id: 'cc2', num: '2', label: '순백·옐로', main: '#FFFFFF', accent: '#FFD866', sample: '둘째 낳고 알게 된 것 / 완벽하지 않아도 괜찮아요' },
+  { id: 'cc3', num: '3', label: '피치·핑크', main: '#FFF3EC', accent: '#FFB4C5', sample: '운동 가기 싫은 날엔 / 딱 10분만 움직여요' },
+  { id: 'cc4', num: '4', label: '오트밀·라임', main: '#F5F2EA', accent: '#C9F266', sample: '(또 샀냐고 하겠지만..) / 이건 진짜 추천해요' },
+  { id: 'cc5', num: '5', label: '순백·하늘', main: '#FFFFFF', accent: '#A4E2F8', sample: '아이들 재우고 한마디 / 오늘도 잘 버텼다' }
+];
+function renderSubColorCombos() {
+  const box = $('#subColorCombos');
+  if (!box) return;
+  box.innerHTML = '';
+  SUB_COLOR_COMBOS.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'ccbtn';
+    b.dataset.id = c.id;
+    b.title = c.sample;
+    b.innerHTML = '<i class="dual" style="background:linear-gradient(90deg,' + c.main + ' 0 50%,' + c.accent + ' 50% 100%)"></i>' +
+      '<span class="ccn">' + c.num + ' ' + esc(c.label) + '<span class="cch">' + c.main + ' · ' + c.accent + '</span></span>';
+    b.addEventListener('click', () => applyColorCombo(c.id));
+    box.appendChild(b);
+  });
+  syncColorComboActive(targetStyle());
+}
+function applyColorCombo(id) {
+  const c = SUB_COLOR_COMBOS.find(x => x.id === id);
+  if (!c) return;
+  const st = targetStyle();
+  st.color = c.main;
+  st.accentColor = c.accent;
+  st.accentOn = true;
+  if (state.selSub) {
+    syncStyleInputs(getSelSub().style);
+    renderSubList();
+  } else {
+    syncStyleInputs(state.style);
+  }
+  toast(c.num + ' ' + c.label + ' 색조합을 적용했어요');
+  requestRender();
+}
+function syncColorComboActive(st0) {
+  const st = Object.assign(defaultStyle(), st0 || {});
+  $$('#subColorCombos .ccbtn').forEach(b => {
+    const c = SUB_COLOR_COMBOS.find(x => x.id === b.dataset.id);
+    b.classList.toggle('on', !!c && !!st.accentOn
+      && String(st.color || '').toLowerCase() === c.main.toLowerCase()
+      && String(st.accentColor || '').toLowerCase() === c.accent.toLowerCase());
+  });
+}
+
 function renderSubPresets() {
   const box = $('#subPresets');
   if (!box) return;
@@ -2260,6 +2336,7 @@ function applySubPreset(id) {
   if (!p) return;
   const st = targetStyle();
   Object.assign(st, JSON.parse(JSON.stringify(p.style)));
+  st.accentOn = false;
   if (state.selSub) {
     syncStyleInputs(getSelSub().style);
     renderSubList();
@@ -2291,6 +2368,7 @@ function applyBoxCombo(id) {
   st.boxColor = c.boxColor;
   st.boxOpacity = c.boxOpacity;
   st.color = c.color;
+  st.accentOn = false;
   if (state.selSub) syncStyleInputs(getSelSub().style);
   toast(c.label + ' 박스');
   requestRender();
@@ -2301,6 +2379,8 @@ function syncStyleInputs(st0) {
   $('#stSize').value = st.size;
   $('#stSizeVal').textContent = st.size;
   $('#stColor').value = st.color;
+  $('#stAccentOn').checked = !!st.accentOn;
+  $('#stAccentColor').value = st.accentColor || '#FFD866';
   $('#stStrokeColor').value = st.strokeColor;
   $('#stStrokeW').value = st.strokeWidth;
   $('#stStrokeWVal').textContent = st.strokeWidth;
@@ -2326,6 +2406,7 @@ function syncStyleInputs(st0) {
   $('#stHighlightOpacity').value = st.highlightOpacity == null ? 0.92 : st.highlightOpacity;
   $$('#weightChips .chip').forEach(b => b.classList.toggle('on', +b.dataset.w === (st.weight || 800)));
   syncFontGrid(st.font);
+  syncColorComboActive(st);
 }
 
 function renderSubEditor() {
@@ -2387,6 +2468,7 @@ function bindStyle(el, key, kind) {
     if (key === 'glowBlur') $('#stGlowBlurVal').textContent = st.glowBlur;
     if (key === 'boxRound') $('#stBoxRoundVal').textContent = st.boxRound;
     if (key === 'boxPad') $('#stBoxPadVal').textContent = st.boxPad;
+    if (key === 'color' || key === 'accentOn' || key === 'accentColor') syncColorComboActive(st);
     requestRender();
   };
   el.addEventListener('input', h);
@@ -2394,6 +2476,8 @@ function bindStyle(el, key, kind) {
 }
 bindStyle($('#stSize'), 'size', 'num');
 bindStyle($('#stColor'), 'color');
+bindStyle($('#stAccentOn'), 'accentOn', 'bool');
+bindStyle($('#stAccentColor'), 'accentColor');
 bindStyle($('#stStrokeColor'), 'strokeColor');
 bindStyle($('#stStrokeW'), 'strokeWidth', 'num');
 bindStyle($('#stStroke2Color'), 'stroke2Color');
@@ -2425,6 +2509,7 @@ bindStyle($('#stHighlightOpacity'), 'highlightOpacity', 'num');
     b.addEventListener('click', () => {
       targetStyle().color = col;
       $('#stColor').value = col;
+      syncColorComboActive(targetStyle());
       requestRender();
     });
     box.appendChild(b);
@@ -4414,6 +4499,7 @@ function init() {
   renderSfxPresets();
   renderSubPresets();
   renderBoxCombos();
+  renderSubColorCombos();
   renderStickerPresets();
   renderSubList();
   renderStickerList();
